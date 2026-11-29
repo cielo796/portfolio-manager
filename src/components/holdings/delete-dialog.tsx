@@ -34,6 +34,6 @@ export function DeleteHoldingDialog({ row, onDelete, onClose }: {
     {resource.loading && <p role="status" className="pm-muted">売買記録との連動を確認中…</p>}
     {linked && <p>売買記録と連動しています。記録画面で記録を削除すると保有も再計算されます</p>}
     {resource.error && <p role="alert">売買記録を確認できませんでした。<button className="pm-button ml-2" onClick={() => void resource.reload()}>再試行</button></p>}
-    {error && <p role="alert" className="text-[#ff5c5c]">{error}</p>}
+    {error && <p role="alert" className="text-[var(--pm-danger)]">{error}</p>}
   </ConfirmDialog>;
 }

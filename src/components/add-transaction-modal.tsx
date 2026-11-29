@@ -31,7 +31,7 @@ export function AddTransactionModal({ isOpen, onClose, onSubmit, portfolios, tic
   }, [isOpen]);
   if (!isOpen) return null;
   return <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div className="absolute inset-0 bg-black/60" onClick={onClose} />
+    <div className="absolute inset-0 bg-(--pm-scrim)" onClick={onClose} />
     <section role="dialog" aria-modal="true" aria-labelledby="add-record-title" className="relative max-h-[90vh] w-full max-w-sm overflow-auto rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] text-xs shadow-2xl">
       <div className="flex items-center justify-between border-b border-[var(--pm-border)] px-3 py-2"><h2 id="add-record-title">売買・配当を記録</h2><button aria-label="閉じる" onClick={onClose}><X size={16} /></button></div>
       {context ? <RecordForm portfolios={portfolios} holdings={context.holdings} candidates={tickerPresets} currentRate={context.rate} initial={initial} onCancel={onClose} onSubmit={async (input) => {

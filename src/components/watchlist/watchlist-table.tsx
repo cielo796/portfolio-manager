@@ -94,7 +94,7 @@ export function WatchlistTable(props: WatchlistState) {
         {props.sectorGroups.map((group) => <div role="rowgroup" key={group.definition.key}>
           <div role="row" tabIndex={-1} onContextMenu={(event) => openContextMenu(event, { sector: group.definition.key })}
             className="grid items-center border-b border-[var(--pm-divider)] bg-[var(--pm-group)]" style={gridStyle}>
-            <div role="cell" className="col-span-full flex items-center gap-2 px-2"><span className={`rounded border px-1.5 text-[11px] ${group.definition.badgeClass}`}>{group.definition.label}</span><span className="pm-muted">{group.items.length}銘柄</span></div>
+            <div role="cell" className="col-span-full flex items-center gap-2 px-2"><span className={`pm-sector-badge rounded border px-1.5 text-[11px] ${group.definition.badgeClass}`}>{group.definition.label}</span><span className="pm-muted">{group.items.length}銘柄</span></div>
           </div>
           {table.getRowModel().rows.filter((row) => normalizeSectorKey(row.original.item.sector) === group.definition.key).map((row) => {
             const { item } = row.original;
@@ -108,7 +108,7 @@ export function WatchlistTable(props: WatchlistState) {
                   if (event.key === 'Enter' && !props.isSavingEdit) startEdit(row.original);
                 }}
                 onDragOver={(event) => { event.preventDefault(); props.setDragOverId(item.id); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); props.reorderWithinActiveList(item.id); props.handleDragEnd(); }} onDragEnd={props.handleDragEnd}
-                className={`grid items-center border-b border-[var(--pm-divider)] ${highlighted ? 'bg-[var(--pm-selected-row)]' : 'hover:bg-[#18212d]'} ${editing ? 'bg-[#1a2638]' : ''} ${props.dragOverId === item.id ? 'outline outline-[var(--pm-accent)]' : ''}`} style={gridStyle}>
+                className={`grid items-center border-b border-[var(--pm-divider)] ${highlighted ? 'bg-[var(--pm-selected-row)]' : 'hover:bg-[var(--pm-hover-row)]'} ${editing ? 'bg-[var(--pm-selected-row)]' : ''} ${props.dragOverId === item.id ? 'outline outline-[var(--pm-accent)]' : ''}`} style={gridStyle}>
                 {row.getVisibleCells().map((cell, index) => {
                   const id = cell.column.id as WatchlistColumnId;
                   const meta = WATCHLIST_COLUMNS.find((column) => column.id === id)!;

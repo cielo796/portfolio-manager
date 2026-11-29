@@ -25,7 +25,7 @@ export function Heatmap({ tiles, loading, loaded, error }: { tiles: MarketHeatTi
         <div className="flex flex-wrap gap-[3px]">{group.tiles.map((tile) => <Link key={tile.key} href={detailHref(tile)}
           title={`${tile.name ?? tile.symbol}（${tile.market}・${tile.held ? '保有' : '登録'}）${tile.held ? ` 評価額 ${tile.value === undefined ? '未取得' : formatCurrency(tile.value)}` : ''}`}
           aria-label={`${tile.symbol} ${tile.market} ${tile.changePercent === undefined ? '価格未取得' : formatPercent(tile.changePercent)}の銘柄詳細`}
-          className="flex h-[52px] min-w-[80px] max-w-full flex-col justify-center overflow-hidden rounded-[3px] px-2 text-[#f3f6fa] hover:outline hover:outline-1 hover:outline-[var(--pm-accent)]"
+          className="flex h-[52px] min-w-[80px] max-w-full flex-col justify-center overflow-hidden rounded-[3px] px-2 text-[var(--pm-heatmap-text)] hover:outline hover:outline-1 hover:outline-[var(--pm-accent)]"
           style={{ width: tile.held && tile.value !== undefined && total > 0 ? `max(80px, ${tile.value / total * 100}%)` : '80px', background: heatBackground(tile.changePercent) }}>
           <span className="truncate font-semibold">{tile.symbol}</span><span className="num !text-left text-[11px]">{tile.changePercent === undefined ? '価格未取得' : formatPercent(tile.changePercent)}</span>
         </Link>)}</div>

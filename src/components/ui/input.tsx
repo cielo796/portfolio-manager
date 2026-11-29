@@ -19,7 +19,7 @@ export const Input: React.FC<InputProps> = ({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-(color:--pm-text-secondary)"
         >
           {label}
         </label>
@@ -28,18 +28,18 @@ export const Input: React.FC<InputProps> = ({
         id={inputId}
         className={`
           w-full px-4 py-2.5 
-          bg-slate-800/50 border border-slate-600/50 
-          rounded-lg text-slate-100 placeholder-slate-500
-          focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50
+          bg-(--pm-card-bg) border border-(--pm-field-border-soft)
+          rounded-lg text-(color:--pm-text-strong) placeholder-(--pm-text-tertiary)
+          focus:outline-none focus:ring-2 focus:ring-(--pm-field-focus) focus:border-(--pm-field-focus)
           transition-all duration-200
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${error ? 'border-red-500/50 focus:ring-red-500/50' : ''}
+          ${error ? 'border-(--pm-control-danger-soft) focus:ring-[var(--pm-control-danger-soft)]' : ''}
           ${className}
         `}
         {...props}
       />
       {error && (
-        <p className="text-sm text-red-400">{error}</p>
+        <p className="text-sm text-(color:--pm-status-error)">{error}</p>
       )}
     </div>
   );
@@ -66,7 +66,7 @@ export const Select: React.FC<SelectProps> = ({
       {label && (
         <label
           htmlFor={selectId}
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-(color:--pm-text-secondary)"
         >
           {label}
         </label>
@@ -75,12 +75,12 @@ export const Select: React.FC<SelectProps> = ({
         id={selectId}
         className={`
           w-full px-4 py-2.5 
-          bg-slate-800/50 border border-slate-600/50 
-          rounded-lg text-slate-100
-          focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50
+          bg-(--pm-card-bg) border border-(--pm-field-border-soft)
+          rounded-lg text-(color:--pm-text-strong)
+          focus:outline-none focus:ring-2 focus:ring-(--pm-field-focus) focus:border-(--pm-field-focus)
           transition-all duration-200
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${error ? 'border-red-500/50 focus:ring-red-500/50' : ''}
+          ${error ? 'border-(--pm-control-danger-soft) focus:ring-[var(--pm-control-danger-soft)]' : ''}
           ${className}
         `}
         {...props}
@@ -92,7 +92,7 @@ export const Select: React.FC<SelectProps> = ({
         ))}
       </select>
       {error && (
-        <p className="text-sm text-red-400">{error}</p>
+        <p className="text-sm text-(color:--pm-status-error)">{error}</p>
       )}
     </div>
   );

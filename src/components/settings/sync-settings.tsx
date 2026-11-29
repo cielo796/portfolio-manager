@@ -295,7 +295,7 @@ export const SyncSettings = () => {
     <Card className="mb-6">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Network className="w-5 h-5 text-blue-400" />
+          <Network className="w-5 h-5 text-(color:--pm-ui-blue)" />
           <CardTitle>LAN同期・Link</CardTitle>
         </div>
       </CardHeader>
@@ -308,14 +308,14 @@ export const SyncSettings = () => {
           <SyncAutoSettings onAddress={setAddress} pairedIds={peers.map((peer) => peer.device_id)} />
           {self && (
             <section className="space-y-3">
-              <h4 className="text-sm font-semibold text-slate-200">このPC</h4>
+              <h4 className="text-sm font-semibold text-(color:--pm-text-emphasis)">このPC</h4>
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-                <div className="text-sm text-slate-400 space-y-1">
+                <div className="text-sm text-(color:--pm-text-subtle) space-y-1">
                   <p>
-                    デバイス名: <span className="text-slate-200">{self.deviceName}</span>
+                    デバイス名: <span className="text-(color:--pm-text-emphasis)">{self.deviceName}</span>
                   </p>
                   <p className="break-all">
-                    デバイスID: <code className="text-xs text-slate-300">{self.deviceId}</code>
+                    デバイスID: <code className="text-xs text-(color:--pm-text-secondary)">{self.deviceId}</code>
                   </p>
                 </div>
                 <Button
@@ -329,38 +329,38 @@ export const SyncSettings = () => {
                   {isRegenerateArmed ? 'もう一度押すとLinkがすべて解除されます' : 'デバイスIDを作り直す'}
                 </Button>
               </div>
-              {deviceError && <p className="text-sm text-red-400">{deviceError}</p>}
+              {deviceError && <p className="text-sm text-(color:--pm-status-error)">{deviceError}</p>}
             </section>
           )}
 
-          <hr className="border-slate-700" />
+          <hr className="border-(--pm-legacy-border)" />
 
           <section className="space-y-3">
-            <h4 className="text-sm font-semibold text-slate-200">このPCで Link を受け付ける</h4>
+            <h4 className="text-sm font-semibold text-(color:--pm-text-emphasis)">このPCで Link を受け付ける</h4>
             {pairing ? (
-              <div className="space-y-3 rounded-lg border border-slate-700/50 bg-slate-900/30 p-4">
+              <div className="space-y-3 rounded-lg border border-(--pm-card-border) bg-(--pm-inset-bg) p-4">
                 <div>
-                  <p className="text-xs text-slate-500">ペアリングコード</p>
-                  <p className="font-mono text-2xl tracking-widest text-slate-100">
+                  <p className="text-xs text-(color:--pm-text-tertiary)">ペアリングコード</p>
+                  <p className="font-mono text-2xl tracking-widest text-(color:--pm-text-strong)">
                     {formatPairingCode(pairing.code)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">相手に入力してもらうアドレス</p>
+                  <p className="text-xs text-(color:--pm-text-tertiary)">相手に入力してもらうアドレス</p>
                   {pairing.addresses.length > 0 ? (
                     <ul className="space-y-1">
                       {pairing.addresses.map((item) => (
-                        <li key={item} className="font-mono text-sm text-slate-200">
+                        <li key={item} className="font-mono text-sm text-(color:--pm-text-emphasis)">
                           {item}
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-slate-400">アドレスを取得できませんでした。</p>
+                    <p className="text-sm text-(color:--pm-text-subtle)">アドレスを取得できませんでした。</p>
                   )}
                 </div>
-                <p className="text-sm text-slate-400">
-                  残り時間: <span className="font-mono text-slate-200">{formatRemaining(remainingSeconds)}</span>
+                <p className="text-sm text-(color:--pm-text-subtle)">
+                  残り時間: <span className="font-mono text-(color:--pm-text-emphasis)">{formatRemaining(remainingSeconds)}</span>
                 </p>
                 <Button type="button" size="sm" variant="secondary" onClick={handleStopPairing} disabled={isPairingBusy}>
                   <Unlink className="w-4 h-4" />
@@ -372,13 +372,13 @@ export const SyncSettings = () => {
                 {isPairingBusy ? '開始中…' : 'Linkを受け付ける'}
               </Button>
             )}
-            {pairingError && <p className="text-sm text-red-400">{pairingError}</p>}
+            {pairingError && <p className="text-sm text-(color:--pm-status-error)">{pairingError}</p>}
           </section>
 
-          <hr className="border-slate-700" />
+          <hr className="border-(--pm-legacy-border)" />
 
           <section className="space-y-3">
-            <h4 className="text-sm font-semibold text-slate-200">相手のPCに接続する</h4>
+            <h4 className="text-sm font-semibold text-(color:--pm-text-emphasis)">相手のPCに接続する</h4>
             <form onSubmit={handleLink} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
@@ -404,26 +404,26 @@ export const SyncSettings = () => {
                 <Button type="submit" disabled={isLinking}>
                   {isLinking ? 'Link中…' : 'Linkする'}
                 </Button>
-                {linkMessage && <p className="text-sm text-emerald-400">{linkMessage}</p>}
+                {linkMessage && <p className="text-sm text-(color:--pm-status-success)">{linkMessage}</p>}
               </div>
-              {linkError && <p className="text-sm text-red-400">{linkError}</p>}
+              {linkError && <p className="text-sm text-(color:--pm-status-error)">{linkError}</p>}
             </form>
           </section>
 
-          <hr className="border-slate-700" />
+          <hr className="border-(--pm-legacy-border)" />
 
           <section className="space-y-3">
-            <h4 className="text-sm font-semibold text-slate-200">Link済みのPC</h4>
-            {peersError && <p className="text-sm text-red-400">{peersError}</p>}
-            {isLoadingPeers && <p className="text-sm text-slate-500">読み込み中…</p>}
+            <h4 className="text-sm font-semibold text-(color:--pm-text-emphasis)">Link済みのPC</h4>
+            {peersError && <p className="text-sm text-(color:--pm-status-error)">{peersError}</p>}
+            {isLoadingPeers && <p className="text-sm text-(color:--pm-text-tertiary)">読み込み中…</p>}
             {!isLoadingPeers && !peersError && peers.length === 0 && (
-              <p className="text-sm text-slate-500">Link済みのPCはありません。</p>
+              <p className="text-sm text-(color:--pm-text-tertiary)">Link済みのPCはありません。</p>
             )}
             {peers.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="text-left text-sm text-slate-400 border-b border-slate-700/50">
+                    <tr className="text-left text-sm text-(color:--pm-text-subtle) border-b border-(--pm-card-border)">
                       <th className="py-2 font-medium">名前</th>
                       <th className="py-2 font-medium">アドレス</th>
                       <th className="py-2 font-medium">最終同期日時</th>
@@ -431,18 +431,18 @@ export const SyncSettings = () => {
                       <th className="py-2 text-right font-medium">操作</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-700/30">
+                  <tbody className="divide-y divide-(--pm-legacy-divider)">
                     {peers.map((peer) => {
                       const runState = runStates[peer.id];
                       return (
                         <Fragment key={peer.id}>
                           <tr>
-                            <td className="py-2 text-slate-200">{peer.name}</td>
-                            <td className="py-2 font-mono text-sm text-slate-300">{peer.base_url}</td>
-                            <td className="py-2 text-sm text-slate-300">
+                            <td className="py-2 text-(color:--pm-text-emphasis)">{peer.name}</td>
+                            <td className="py-2 font-mono text-sm text-(color:--pm-text-secondary)">{peer.base_url}</td>
+                            <td className="py-2 text-sm text-(color:--pm-text-secondary)">
                               {peer.last_synced_at ? formatDate(peer.last_synced_at, 'full') : '未同期'}
                             </td>
-                            <td className={`py-2 text-sm ${peer.reachable ? 'text-emerald-400' : 'text-slate-500'}`}>
+                            <td className={`py-2 text-sm ${peer.reachable ? 'text-(color:--pm-status-success)' : 'text-(color:--pm-text-tertiary)'}`}>
                               {peer.reachable ? '接続可' : '応答なし'}
                             </td>
                             <td className="py-2">
@@ -471,12 +471,12 @@ export const SyncSettings = () => {
                             <tr>
                               <td colSpan={5} className="pb-2 text-sm">
                                 {runState.result && (
-                                  <p className="text-slate-300">{resultText(runState.result)}</p>
+                                  <p className="text-(color:--pm-text-secondary)">{resultText(runState.result)}</p>
                                 )}
                                 {runState.result && runState.result.warnings.length > 0 && (
-                                  <p className="mt-1 text-amber-300">{runState.result.warnings.join(' / ')}</p>
+                                  <p className="mt-1 text-(color:--pm-status-warning)">{runState.result.warnings.join(' / ')}</p>
                                 )}
-                                {runState.error && <p className="text-red-400">{runState.error}</p>}
+                                {runState.error && <p className="text-(color:--pm-status-error)">{runState.error}</p>}
                               </td>
                             </tr>
                           )}
@@ -487,10 +487,10 @@ export const SyncSettings = () => {
                 </table>
               </div>
             )}
-            {unlinkError && <p className="text-sm text-red-400">{unlinkError}</p>}
+            {unlinkError && <p className="text-sm text-(color:--pm-status-error)">{unlinkError}</p>}
           </section>
 
-          <hr className="border-slate-700" />
+          <hr className="border-(--pm-legacy-border)" />
 
         </div>
         {tab === 'history' && <SyncHistory revision={historyRevision} />}

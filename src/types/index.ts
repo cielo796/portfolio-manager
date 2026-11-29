@@ -357,9 +357,12 @@ export interface ApiResponse<T> {
   success: boolean;
 }
 
+export type ThemeMode = 'dark' | 'paper' | 'light' | 'system';
+
 export interface DisplaySettings {
   updown: 'jp' | 'us';
   density: 'compact' | 'standard';
+  theme: ThemeMode;
 }
 
 export type MarketGroup = 'index' | 'fx' | 'rate' | 'commodity' | 'sector';

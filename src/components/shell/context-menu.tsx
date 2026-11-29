@@ -75,7 +75,7 @@ function MenuLevel({ items, point, label, close, back }: {
             if (item.children) { openChild(item, event.currentTarget); return; }
             close(); item.onSelect?.();
           }}
-          className={`flex h-6 w-full items-center gap-5 whitespace-nowrap px-3 text-left outline-none hover:bg-[var(--pm-selected-row)] focus:bg-[var(--pm-selected-row)] ${item.disabled ? 'opacity-50' : ''} ${item.danger ? 'text-[#ff5c5c]' : ''}`}>
+          className={`flex h-6 w-full items-center gap-5 whitespace-nowrap px-3 text-left outline-none hover:bg-[var(--pm-selected-row)] focus:bg-[var(--pm-selected-row)] ${item.disabled ? 'opacity-50' : ''} ${item.danger ? 'text-[var(--pm-danger)]' : ''}`}>
           <span className="flex-1">{item.label}</span><span className="ml-auto text-[11px] pm-muted">{item.children ? '▶' : item.shortcut}</span>
           {item.disabled && item.disabledReason && <span id={`${id}-${item.id}-reason`} className="sr-only">{item.disabledReason}</span>}
         </button>)}

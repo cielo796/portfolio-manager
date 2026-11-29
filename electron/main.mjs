@@ -186,6 +186,7 @@ function createWindow(startUrl) {
     autoHideMenuBar: true,
     title: 'Portfolio Manager',
     icon,
+    backgroundColor: '#ffffff',
     show: false,
     webPreferences: {
       contextIsolation: true,

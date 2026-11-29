@@ -143,13 +143,13 @@ export const AddWatchItemForm = ({
           />
         </div>
         <div className="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <label className="flex items-center gap-2 text-sm text-slate-300">
+          <label className="flex items-center gap-2 text-sm text-(color:--pm-text-secondary)">
             <input
               type="checkbox"
               checked={registerTickerPreset}
               onChange={(event) => setRegisterTickerPreset(event.target.checked)}
               disabled={isSubmittingWatchItem}
-              className="h-4 w-4 accent-blue-500"
+              className="h-4 w-4 accent-(--pm-control-blue)"
             />
             ティッカー候補にも登録する
           </label>
@@ -158,10 +158,10 @@ export const AddWatchItemForm = ({
               role={addItemMessage.tone === 'error' ? 'alert' : 'status'}
               className={`text-sm ${
                 addItemMessage.tone === 'error'
-                  ? 'text-red-400'
+                  ? 'text-(color:--pm-status-error)'
                   : addItemMessage.tone === 'warn'
-                    ? 'text-amber-400'
-                    : 'text-emerald-400'
+                    ? 'text-(color:--pm-status-warning-strong)'
+                    : 'text-(color:--pm-status-success)'
               }`}
             >
               {addItemMessage.text}
