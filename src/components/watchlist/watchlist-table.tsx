@@ -16,6 +16,7 @@ import { WatchlistToolbar } from './watchlist-toolbar';
 import { WatchlistEditRow } from './watchlist-edit-row';
 import { WatchlistSparkline } from './sparkline';
 import { WATCHLIST_COLUMNS, formatWatchlistCell, targetGap, type WatchlistColumnId, type WatchlistRow } from './columns';
+import { useWatchlistContextMenu } from './use-watchlist-context-menu';
 
 export function WatchlistTable(props: WatchlistState) {
   const scrollArea = useRef<HTMLElement>(null);
@@ -23,11 +24,24 @@ export function WatchlistTable(props: WatchlistState) {
     props.startEdit(row.item);
     if (scrollArea.current) scrollArea.current.scrollLeft = 0;
   };
+  const menu = useWatchlistContextMenu(props, startEdit, () => scrollArea.current?.focus({ preventScroll: true }));
+  const openContextMenu: typeof menu.openAt = (event, subject) => {
+    const { target } = event;
+    if (!(target instanceof Element)) return;
+    if (target.closest('input, textarea, select, [contenteditable]')) return;
+    if (!subject && target.closest('[role="row"]')) return;
+    menu.openAt(event, subject);
+  };
+  const { refreshedPrices } = menu;
   const { visibility, setVisibility, sizing, setSizing } = useColumnSettings('watchlist');
   const rows = useMemo<WatchlistRow[]>(() => props.sectorGroups.flatMap((group) => group.items.map((item) => {
     const key = priceKey(item.symbol, item.market);
-    return { item, price: props.priceMap[key], fundamental: props.fundamentalMap[key], sparkline: props.sparklineMap[key] };
-  })), [props.sectorGroups, props.priceMap, props.fundamentalMap, props.sparklineMap]);
+    const saved = props.priceMap[key];
+    const refreshed = refreshedPrices[key];
+    const savedTime = Date.parse(saved?.updated_at ?? '');
+    const price = refreshed && (!Number.isFinite(savedTime) || Date.parse(refreshed.updated_at) > savedTime) ? refreshed : saved;
+    return { item, price, fundamental: props.fundamentalMap[key], sparkline: props.sparklineMap[key] };
+  })), [props.sectorGroups, props.priceMap, props.fundamentalMap, props.sparklineMap, refreshedPrices]);
   const columns = useMemo<ColumnDef<WatchlistRow>[]>(() => WATCHLIST_COLUMNS.map((column) => ({
     id: column.id, header: column.label, size: column.size, minSize: 40, maxSize: 600,
   })), []);
@@ -58,7 +72,9 @@ export function WatchlistTable(props: WatchlistState) {
       <AddWatchItemForm {...props} />
     </div>
     {props.metricsError && <p role="status" className="text-[11px] text-[var(--pm-accent)]">{props.metricsError}</p>}
-    <section ref={scrollArea} aria-label="登録銘柄一覧" aria-busy={props.isSavingLayout} className="min-h-0 min-w-0 flex-1 overflow-auto rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] max-[899px]:max-h-[60vh]"
+    {menu.errorElement}
+    <section ref={scrollArea} aria-label="登録銘柄一覧" aria-busy={props.isSavingLayout} tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-auto rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] max-[899px]:max-h-[60vh]"
+      onContextMenu={openContextMenu}
       onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); props.reorderWithinActiveList(null); props.handleDragEnd(); }}>
       <div role="table" aria-label="登録銘柄" className="w-full text-[12px]" style={{ minWidth: sizes.reduce((total, size) => total + size, 0) }}>
         <div role="row" className="sticky top-0 z-10 grid items-center border-b border-[var(--pm-border)] bg-[var(--pm-heading)] pm-muted" style={{ ...gridStyle, height: 26 }}>
@@ -76,16 +92,23 @@ export function WatchlistTable(props: WatchlistState) {
           })}
         </div>
         {props.sectorGroups.map((group) => <div role="rowgroup" key={group.definition.key}>
-          <div role="row" className="grid items-center border-b border-[var(--pm-divider)] bg-[var(--pm-group)]" style={gridStyle}>
+          <div role="row" tabIndex={-1} onContextMenu={(event) => openContextMenu(event, { sector: group.definition.key })}
+            className="grid items-center border-b border-[var(--pm-divider)] bg-[var(--pm-group)]" style={gridStyle}>
             <div role="cell" className="col-span-full flex items-center gap-2 px-2"><span className={`rounded border px-1.5 text-[11px] ${group.definition.badgeClass}`}>{group.definition.label}</span><span className="pm-muted">{group.items.length}銘柄</span></div>
           </div>
           {table.getRowModel().rows.filter((row) => normalizeSectorKey(row.original.item.sector) === group.definition.key).map((row) => {
             const { item } = row.original;
             const editing = props.editingId === item.id;
+            const highlighted = menu.activeRowId === item.id;
             return <Fragment key={item.id}>
-              <div role="row" data-watchlist-symbol={item.symbol} tabIndex={0} onDoubleClick={() => { if (!props.isSavingEdit) startEdit(row.original); }} onKeyDown={(event) => { if (event.key === 'Enter' && event.target === event.currentTarget && !props.isSavingEdit) startEdit(row.original); }}
+              <div role="row" data-watchlist-symbol={item.symbol} tabIndex={0} onDoubleClick={() => { if (!props.isSavingEdit) startEdit(row.original); }}
+                onContextMenu={(event) => openContextMenu(event, { row: row.original })}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget || menu.openFromKey(event, row.original)) return;
+                  if (event.key === 'Enter' && !props.isSavingEdit) startEdit(row.original);
+                }}
                 onDragOver={(event) => { event.preventDefault(); props.setDragOverId(item.id); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); props.reorderWithinActiveList(item.id); props.handleDragEnd(); }} onDragEnd={props.handleDragEnd}
-                className={`grid items-center border-b border-[var(--pm-divider)] hover:bg-[#18212d] ${editing ? 'bg-[#1a2638]' : ''} ${props.dragOverId === item.id ? 'outline outline-[var(--pm-accent)]' : ''}`} style={gridStyle}>
+                className={`grid items-center border-b border-[var(--pm-divider)] ${highlighted ? 'bg-[var(--pm-selected-row)]' : 'hover:bg-[#18212d]'} ${editing ? 'bg-[#1a2638]' : ''} ${props.dragOverId === item.id ? 'outline outline-[var(--pm-accent)]' : ''}`} style={gridStyle}>
                 {row.getVisibleCells().map((cell, index) => {
                   const id = cell.column.id as WatchlistColumnId;
                   const meta = WATCHLIST_COLUMNS.find((column) => column.id === id)!;
@@ -99,7 +122,7 @@ export function WatchlistTable(props: WatchlistState) {
                     </div>
                     {index === visible.length - 1 && <div className="flex shrink-0 items-center gap-1" onDoubleClick={(event) => event.stopPropagation()}>
                       <button type="button" className="pm-muted hover:text-[var(--pm-link)]" aria-label={`${item.symbol}を編集`} onClick={() => startEdit(row.original)} disabled={props.isSavingEdit}><Pencil className="h-3.5 w-3.5" /></button>
-                      <button type="button" className="pm-muted hover:text-[var(--pm-down)]" aria-label={`${item.symbol}を削除`} onClick={() => props.handleDelete(item.id)} disabled={props.isSavingEdit}><Trash2 className="h-3.5 w-3.5" /></button>
+                      <button type="button" className="pm-muted hover:text-[var(--pm-down)]" aria-label={`${item.symbol}を削除`} onClick={() => menu.requestDelete(row.original)} disabled={props.isSavingEdit || props.isSavingLayout}><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>}
                   </div>;
                 })}
@@ -110,9 +133,10 @@ export function WatchlistTable(props: WatchlistState) {
         </div>)}
         {props.visibleItemCount === 0 && <div className="p-6 text-center pm-muted">
           {props.activeItems.length === 0 ? 'このリストにはまだ銘柄がありません。' : '検索条件に一致する銘柄がありません。'}
-          {props.activeItems.length > 0 && <button type="button" className="mx-auto mt-2 block text-[var(--pm-link)]" onClick={() => { props.setSearchQuery(''); props.setSectorFilter('all'); }}>絞り込みを解除</button>}
+          {props.activeItems.length > 0 && <button type="button" className="mx-auto mt-2 block text-[var(--pm-link)]" onClick={menu.clearFilters}>絞り込みを解除</button>}
         </div>}
       </div>
     </section>
+    {menu.element}
   </div>;
 }
