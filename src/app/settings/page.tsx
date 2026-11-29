@@ -5,8 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { Database, Download, Plus, Trash2, Upload } from 'lucide-react';
-import { Market, TickerPreset } from '@/types';
+import { Market, TickerPreset, WatchlistKey } from '@/types';
 import { normalizeFxSymbol } from '@/lib/utils';
+import { dualRegisterMessage, type DualRegisterMessage, type DualRegisterResult } from '@/lib/dual-register';
+import { WATCHLIST_TABS } from '@/components/watchlist/constants';
 import { SyncSettings } from '@/components/settings/sync-settings';
 import { DisplaySettingsSection } from '@/components/shell/display-settings';
 
@@ -38,6 +40,9 @@ export default function SettingsPage() {
   const [tickerSymbol, setTickerSymbol] = useState('');
   const [tickerMarket, setTickerMarket] = useState<Market>('US');
   const [tickerName, setTickerName] = useState('');
+  const [addToWatchlist, setAddToWatchlist] = useState(false);
+  const [watchlistListKey, setWatchlistListKey] = useState<WatchlistKey>('main');
+  const [tickerMessage, setTickerMessage] = useState<DualRegisterMessage | null>(null);
 
   useEffect(() => {
     const loadTickerPresets = async () => {
@@ -71,42 +76,89 @@ export default function SettingsPage() {
     e.preventDefault();
 
     const normalizedSymbol = normalizeInputSymbol(tickerSymbol, tickerMarket);
+    const trimmedName = tickerName.trim();
+    setTickerMessage(null);
     if (!normalizedSymbol) {
-      alert('ティッカーを入力してください。');
+      setTickerMessage({ tone: 'error', text: 'ティッカーを入力してください。' });
       return;
     }
     if (tickerMarket === 'FX' && !isSupportedFxSymbol(normalizedSymbol)) {
-      alert('FXのティッカーはJPYまたはUSD建ての6文字の通貨ペアで入力してください（例: USDJPY、EURUSD）。');
+      setTickerMessage({
+        tone: 'error',
+        text: 'FXのティッカーはJPYまたはUSD建ての6文字の通貨ペアで入力してください（例: USDJPY、EURUSD）。',
+      });
+      return;
+    }
+    if (addToWatchlist && tickerMarket === 'JP' && !trimmedName) {
+      setTickerMessage({
+        tone: 'error',
+        text: '日本株を登録銘柄にも追加するには会社名を入力してください。',
+      });
       return;
     }
 
+    const listLabel = WATCHLIST_TABS.find((tab) => tab.key === watchlistListKey)?.label ?? watchlistListKey;
+
     setIsSubmittingTicker(true);
     try {
-      const response = await fetch('/api/tickers', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          symbol: normalizedSymbol,
-          market: tickerMarket,
-          name: tickerName.trim() || undefined,
-        }),
-      });
-      if (response.status === 409) {
-        alert('このティッカーはすでに登録されています。');
-        return;
-      }
-      if (!response.ok) {
-        throw new Error('failed_to_create_ticker_preset');
+      let tickerStatus: DualRegisterResult['ticker'] = 'skipped';
+      try {
+        const response = await fetch('/api/tickers', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            symbol: normalizedSymbol,
+            market: tickerMarket,
+            name: trimmedName || undefined,
+          }),
+        });
+        if (response.status === 201) {
+          const data = (await response.json()) as { tickerPreset: TickerPreset };
+          setTickerPresets((prev) => sortTickerPresets([data.tickerPreset, ...prev]));
+          tickerStatus = 'added';
+        } else if (response.status === 409) {
+          tickerStatus = 'exists';
+        } else {
+          tickerStatus = 'failed';
+        }
+      } catch {
+        tickerStatus = 'failed';
       }
 
-      const data = (await response.json()) as { tickerPreset: TickerPreset };
-      setTickerPresets((prev) => sortTickerPresets([data.tickerPreset, ...prev]));
-      setTickerSymbol('');
-      setTickerName('');
-    } catch {
-      alert('ティッカーを追加できませんでした。');
+      let watchlistStatus: DualRegisterResult['watchlist'] = 'skipped';
+      if (addToWatchlist) {
+        try {
+          const response = await fetch('/api/watchlist', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              symbol: normalizedSymbol,
+              name: trimmedName || undefined,
+              market: tickerMarket,
+              list_key: watchlistListKey,
+            }),
+          });
+          if (response.status === 201) {
+            watchlistStatus = 'added';
+          } else if (response.status === 409) {
+            watchlistStatus = 'exists';
+          } else {
+            watchlistStatus = 'failed';
+          }
+        } catch {
+          watchlistStatus = 'failed';
+        }
+      }
+
+      if (tickerStatus === 'added' || watchlistStatus === 'added') {
+        setTickerSymbol('');
+        setTickerName('');
+      }
+      setTickerMessage(dualRegisterMessage({ ticker: tickerStatus, watchlist: watchlistStatus }, listLabel));
     } finally {
       setIsSubmittingTicker(false);
     }
@@ -237,6 +289,43 @@ export default function SettingsPage() {
                 disabled={isSubmittingTicker}
               />
             </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <label className="flex items-center gap-2 pb-2.5 text-sm text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={addToWatchlist}
+                  onChange={(e) => setAddToWatchlist(e.target.checked)}
+                  disabled={isSubmittingTicker}
+                  className="h-4 w-4 accent-blue-500"
+                />
+                登録銘柄にも追加する
+              </label>
+              {addToWatchlist && (
+                <div className="sm:w-48">
+                  <Select
+                    label="追加先リスト"
+                    value={watchlistListKey}
+                    onChange={(e) => setWatchlistListKey(e.target.value as WatchlistKey)}
+                    options={WATCHLIST_TABS.map((tab) => ({ value: tab.key, label: tab.label }))}
+                    disabled={isSubmittingTicker}
+                  />
+                </div>
+              )}
+            </div>
+            {tickerMessage && (
+              <p
+                role={tickerMessage.tone === 'error' ? 'alert' : 'status'}
+                className={`text-sm ${
+                  tickerMessage.tone === 'error'
+                    ? 'text-red-400'
+                    : tickerMessage.tone === 'warn'
+                      ? 'text-amber-400'
+                      : 'text-emerald-400'
+                }`}
+              >
+                {tickerMessage.text}
+              </p>
+            )}
             <div className="flex justify-end">
               <Button type="submit" disabled={isSubmittingTicker}>
                 <Plus className="w-4 h-4" />

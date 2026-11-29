@@ -15,6 +15,9 @@ type AddWatchItemFormProps = Pick<WatchlistState,
   | 'handleSymbolSelect'
   | 'symbolOptions'
   | 'isSubmittingWatchItem'
+  | 'registerTickerPreset'
+  | 'setRegisterTickerPreset'
+  | 'addItemMessage'
   | 'symbol'
   | 'setSelectedSymbol'
   | 'setSymbol'
@@ -37,6 +40,9 @@ export const AddWatchItemForm = ({
   handleSymbolSelect,
   symbolOptions,
   isSubmittingWatchItem,
+  registerTickerPreset,
+  setRegisterTickerPreset,
+  addItemMessage,
   symbol,
   setSelectedSymbol,
   setSymbol,
@@ -135,6 +141,32 @@ export const AddWatchItemForm = ({
             onChange={(event) => setMemo(event.target.value)}
             disabled={isSubmittingWatchItem}
           />
+        </div>
+        <div className="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <label className="flex items-center gap-2 text-sm text-slate-300">
+            <input
+              type="checkbox"
+              checked={registerTickerPreset}
+              onChange={(event) => setRegisterTickerPreset(event.target.checked)}
+              disabled={isSubmittingWatchItem}
+              className="h-4 w-4 accent-blue-500"
+            />
+            ティッカー候補にも登録する
+          </label>
+          {addItemMessage && (
+            <p
+              role={addItemMessage.tone === 'error' ? 'alert' : 'status'}
+              className={`text-sm ${
+                addItemMessage.tone === 'error'
+                  ? 'text-red-400'
+                  : addItemMessage.tone === 'warn'
+                    ? 'text-amber-400'
+                    : 'text-emerald-400'
+              }`}
+            >
+              {addItemMessage.text}
+            </p>
+          )}
         </div>
         <div className="sm:col-span-2 lg:col-span-2 flex items-end justify-end">
           <Button type="submit" disabled={isSubmittingWatchItem}>

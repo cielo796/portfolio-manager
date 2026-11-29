@@ -8,6 +8,7 @@ import { FundamentalMetrics, Market, SparklineItem, StockPrice, TradeIdea, Watch
 import { SECTORS, SectorKey, getSectorOrder, normalizeSectorKey, resolveSectorForSymbol } from '@/lib/sectors';
 import { WATCHLIST_TABS } from '@/components/watchlist/constants';
 import { getMarketLabel } from '@/components/watchlist/format';
+import { dualRegisterMessage, type DualRegisterMessage, type DualRegisterResult } from '@/lib/dual-register';
 
 type SymbolOption = {
   value: string;
@@ -49,7 +50,7 @@ const getLatestPriceUpdatedAt = (prices: Record<string, StockPrice>) =>
 
 export const useWatchlist = () => {
   const { holdings, isLoading: isPortfolioLoading } = usePortfolio();
-  const { tickerPresets, isLoadingTickerPresets } = useTickerPresets();
+  const { tickerPresets, isLoadingTickerPresets, reloadTickerPresets } = useTickerPresets();
 
   const [watchlistItems, setWatchlistItems] = useState<WatchlistItem[]>([]);
   const [tradeIdeas, setTradeIdeas] = useState<TradeIdea[]>([]);
@@ -63,6 +64,8 @@ export const useWatchlist = () => {
   const [isRefreshingPrices, setIsRefreshingPrices] = useState(false);
   const [isSavingLayout, setIsSavingLayout] = useState(false);
   const [isSubmittingWatchItem, setIsSubmittingWatchItem] = useState(false);
+  const [registerTickerPreset, setRegisterTickerPreset] = useState(true);
+  const [addItemMessage, setAddItemMessage] = useState<DualRegisterMessage | null>(null);
   const [isSubmittingIdea, setIsSubmittingIdea] = useState(false);
   const [selectedSymbol, setSelectedSymbol] = useState('');
   const [symbol, setSymbol] = useState('');
@@ -261,13 +264,14 @@ export const useWatchlist = () => {
   const handleAddWatchItem = async (event: React.FormEvent) => {
     event.preventDefault();
     const normalizedSymbol = symbol.trim().toUpperCase();
+    setAddItemMessage(null);
     if (!normalizedSymbol) {
-      alert('銘柄コードを入力してください。');
+      setAddItemMessage({ tone: 'error', text: '銘柄コードを入力してください。' });
       return;
     }
     const normalizedCompanyName = companyName.trim();
     if (market === 'JP' && !normalizedCompanyName) {
-      alert('日本株は会社名を入力してください。');
+      setAddItemMessage({ tone: 'error', text: '日本株は会社名を入力してください。' });
       return;
     }
 
@@ -276,39 +280,73 @@ export const useWatchlist = () => {
       parsedTargetPrice !== undefined &&
       (!Number.isFinite(parsedTargetPrice) || parsedTargetPrice <= 0)
     ) {
-      alert('目標価格は0より大きい数値で入力してください。');
+      setAddItemMessage({ tone: 'error', text: '目標価格は0より大きい数値で入力してください。' });
       return;
     }
 
+    const listLabel = WATCHLIST_TABS.find((tab) => tab.key === activeListKey)?.label ?? activeListKey;
+
     setIsSubmittingWatchItem(true);
     try {
-      const response = await fetch('/api/watchlist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          symbol: normalizedSymbol,
-          name: normalizedCompanyName || undefined,
-          market,
-          list_key: activeListKey,
-          sector,
-          target_price: parsedTargetPrice,
-          memo,
-        }),
-      });
+      let watchlistStatus: DualRegisterResult['watchlist'] = 'failed';
+      try {
+        const response = await fetch('/api/watchlist', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            symbol: normalizedSymbol,
+            name: normalizedCompanyName || undefined,
+            market,
+            list_key: activeListKey,
+            sector,
+            target_price: parsedTargetPrice,
+            memo,
+          }),
+        });
 
-      if (response.status === 409) {
-        alert('この銘柄はすでにウォッチリストにあります。');
-        return;
+        if (response.status === 201) {
+          const data = (await response.json()) as { watchlistItem: WatchlistItem };
+          setWatchlistItems((prev) => normalizeLayout([...prev, data.watchlistItem]));
+          resetWatchForm();
+          watchlistStatus = 'added';
+        } else if (response.status === 409) {
+          watchlistStatus = 'exists';
+        }
+      } catch {
+        watchlistStatus = 'failed';
       }
-      if (!response.ok) throw new Error('failed_to_create_watchlist_item');
 
-      const data = (await response.json()) as { watchlistItem: WatchlistItem };
-      setWatchlistItems((prev) => normalizeLayout([...prev, data.watchlistItem]));
-      resetWatchForm();
-    } catch {
-      alert('ウォッチリストへの追加に失敗しました。');
+      let tickerStatus: DualRegisterResult['ticker'] = 'skipped';
+      if (registerTickerPreset) {
+        try {
+          const response = await fetch('/api/tickers', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              symbol: normalizedSymbol,
+              market,
+              name: normalizedCompanyName || undefined,
+            }),
+          });
+
+          if (response.status === 201) {
+            tickerStatus = 'added';
+            await reloadTickerPresets();
+          } else if (response.status === 409) {
+            tickerStatus = 'exists';
+          } else {
+            tickerStatus = 'failed';
+          }
+        } catch {
+          tickerStatus = 'failed';
+        }
+      }
+
+      setAddItemMessage(dualRegisterMessage({ ticker: tickerStatus, watchlist: watchlistStatus }, listLabel));
     } finally {
       setIsSubmittingWatchItem(false);
     }
@@ -708,6 +746,9 @@ export const useWatchlist = () => {
     handleSymbolSelect,
     symbolOptions,
     isSubmittingWatchItem,
+    registerTickerPreset,
+    setRegisterTickerPreset,
+    addItemMessage,
     symbol,
     setSelectedSymbol,
     setSymbol,
