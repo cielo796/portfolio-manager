@@ -421,18 +421,11 @@ export const useWatchlist = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    const confirmed = confirm('この銘柄をウォッチリストから削除しますか？');
-    if (!confirmed) return;
-
-    try {
-      const response = await fetch(`/api/watchlist/${id}`, { method: 'DELETE' });
-      if (!response.ok) throw new Error('failed_to_delete_watchlist_item');
-      setWatchlistItems((prev) => normalizeLayout(prev.filter((item) => item.id !== id)));
-      if (editingId === id) cancelEdit();
-    } catch {
-      alert('ウォッチリストからの削除に失敗しました。');
-    }
+  const deleteWatchItem = async (id: string) => {
+    const response = await fetch(`/api/watchlist/${id}`, { method: 'DELETE' });
+    if (!response.ok) throw new Error('failed_to_delete_watchlist_item');
+    setWatchlistItems((prev) => normalizeLayout(prev.filter((item) => item.id !== id)));
+    if (editingId === id) cancelEdit();
   };
 
   const persistLayout = async (nextItems: WatchlistItem[]) => {
@@ -748,7 +741,7 @@ export const useWatchlist = () => {
     setDraggedId,
     startEdit,
     isSavingEdit,
-    handleDelete,
+    deleteWatchItem,
     handleSaveEdit,
     editCompanyName,
     setEditCompanyName,
