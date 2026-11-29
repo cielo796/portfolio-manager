@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
+import { createServer as createHttpServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import path from 'node:path';
@@ -12,6 +14,42 @@ import { discoveryAddresses, startDiscovery } from './discovery.mjs';
 const filename = fileURLToPath(import.meta.url);
 const root = path.resolve(path.dirname(filename), '..');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const instanceHost = '127.0.0.1';
+const desktopInstancePort = 38399;
+
+async function claimDesktopInstance(port, requestFocus) {
+  const server = createHttpServer((request, response) => {
+    if (request.method !== 'POST' || request.url !== '/focus' || request.headers['x-pm-desktop-instance'] !== '1') {
+      response.writeHead(404).end();
+      return;
+    }
+    if (requestFocus()) response.writeHead(204, { 'x-pm-desktop-instance': '1' }).end();
+    else response.writeHead(503).end();
+  });
+  server.setTimeout(2000, (socket) => socket.destroy());
+
+  let focusError;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await once(server.listen({ port, host: instanceHost, exclusive: true }), 'listening');
+      return server;
+    } catch (error) {
+      if (error.code !== 'EADDRINUSE') throw error;
+    }
+    try {
+      const response = await fetch(`http://${instanceHost}:${port}/focus`, {
+        method: 'POST', headers: { 'x-pm-desktop-instance': '1' }, redirect: 'error', signal: AbortSignal.timeout(2000),
+      });
+      await response.body?.cancel();
+      if (response.status === 204 && response.headers.get('x-pm-desktop-instance') === '1') return;
+      throw new Error(`前面表示要求への応答: HTTP ${response.status}`);
+    } catch (error) {
+      focusError = error;
+      // 接続前に先行ランチャーが終了した場合に備え、もう一度バインドする。
+    }
+  }
+  throw new Error(`排他ポート ${port} を使用できません。`, { cause: focusError });
+}
 
 export const createChildEnv = (overrides = {}) => {
   const env = {};
@@ -142,28 +180,66 @@ export async function findAvailablePort(startPort, maxScan, syncPort, log = cons
   throw new Error(`No available port found in range ${startPort}-${startPort + maxScan - 1}`);
 }
 
-export async function runDesktop() {
+export async function runDesktop({ instancePort = desktopInstancePort, exit = process.exit } = {}) {
+  const runnerStartedAt = performance.now();
+  const shortcutStartedAt = Date.parse(process.env.PM_DESKTOP_SHORTCUT_START ?? '');
+  const timing = (stage, since = runnerStartedAt) => {
+    const now = performance.now();
+    const elapsed = Math.round(now - runnerStartedAt);
+    const duration = Math.round(now - since);
+    const shortcutElapsed = Math.round(performance.timeOrigin + now - shortcutStartedAt);
+    const shortcut = stage === 'window-shown' && shortcutElapsed >= 0 ? ` shortcutElapsed=${shortcutElapsed}ms` : '';
+    console.info(`[desktop] timing ${stage} elapsed=${elapsed}ms duration=${duration}ms${shortcut}`);
+    return now;
+  };
+  timing('runner-start');
   const mode = process.argv[2] === 'start' ? 'start' : 'dev';
   const basePort = Number(process.env.DESKTOP_PORT || 3001);
   const syncPort = Number(process.env.PM_SYNC_PORT || 38400);
-  const discoveryToken = randomBytes(32).toString('hex');
+  let instanceServer;
+  let discoveryToken;
   let webProcess;
   let electronProcess;
   let buildProcess;
-  let syncRelay;
+  let syncRelayStarting;
   let discovery;
   let discoveryTimer;
+  let discoveryRefresh;
+  let finishElectronStartup;
+  let desktopStartAt;
+  let windowShown = false;
+  let focusPending = false;
   let shuttingDown = false;
+
+  const sendFocus = () => {
+    electronProcess.send({ type: 'desktop-focus' }, (error) => {
+      if (error && !shuttingDown) console.warn('[desktop] 既存ウィンドウへの前面表示要求に失敗しました:', error);
+    });
+  };
+  const requestFocus = () => {
+    if (shuttingDown) return false;
+    if (windowShown) sendFocus();
+    else focusPending = true;
+    return true;
+  };
+
+  const signals = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
+  const handlers = Object.entries(signals).map(([signal, code]) => [signal, () => { void shutdown(code); }]);
+  for (const event of ['uncaughtException', 'unhandledRejection']) {
+    handlers.push([event, (error) => { console.error(`[desktop] ${event}:`, error); void shutdown(1); }]);
+  }
 
   const shutdown = async (exitCode = 0) => {
     if (shuttingDown) return;
     shuttingDown = true;
     clearInterval(discoveryTimer);
-    const deadline = setTimeout(() => process.exit(exitCode || 1), 12_000);
+    finishElectronStartup?.();
+    const deadline = setTimeout(() => exit(exitCode || 1), 12_000);
     const results = await Promise.allSettled([
-      discovery?.close(), syncRelay?.close(),
+      discovery?.close(), discoveryRefresh, syncRelayStarting?.then((relay) => relay?.close()),
       terminateProcessTree(electronProcess), terminateProcessTree(webProcess), terminateProcessTree(buildProcess),
     ]);
+    if (instanceServer) await new Promise((resolve) => instanceServer.close(resolve));
     for (const result of results) {
       if (result.status === 'rejected') {
         console.error('[desktop] 終了処理に失敗しました:', result.reason);
@@ -171,44 +247,17 @@ export async function runDesktop() {
       }
     }
     clearTimeout(deadline);
-    process.exit(exitCode);
+    for (const [event, handler] of handlers) process.off(event, handler);
+    exit(exitCode);
   };
-  process.on('SIGINT', () => { void shutdown(130); });
-  process.on('SIGTERM', () => { void shutdown(143); });
-  process.on('SIGHUP', () => { void shutdown(129); });
-  for (const event of ['uncaughtException', 'unhandledRejection']) {
-    process.on(event, (error) => { console.error(`[desktop] ${event}:`, error); void shutdown(1); });
-  }
 
-  try {
-    console.info(`[desktop] ${new Date().toISOString()} Starting (${mode}), repository: ${root}`);
-    await protectWindowsProcessTree();
+  const startWebServer = async () => {
     if (shuttingDown) return;
-    const electronPath = createRequire(import.meta.url)('electron');
-    const electronEnv = createChildEnv({ PM_DESKTOP_RUNNER: '1' });
-    delete electronEnv.ELECTRON_RUN_AS_NODE;
-    // 二重起動ではサーバーを作らず、Electronのsecond-instanceで既存ウィンドウを表示する。
-    // windowsHide: true だとWindowsで初回ShowWindowがSW_HIDE扱いになり、ウィンドウが非表示のままになるためElectronだけ無効にする。
-    electronProcess = spawn(electronPath, [root], {
-      cwd: root, env: electronEnv, stdio: ['ignore', 'inherit', 'inherit', 'ipc'], windowsHide: false,
-    });
-    electronProcess.once('exit', (code, signal) => { void shutdown(code ?? (signal ? 1 : 0)); });
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Electronの起動待機がタイムアウトしました。')), 30_000);
-      electronProcess.once('error', (error) => { clearTimeout(timer); reject(error); });
-      electronProcess.once('exit', () => { clearTimeout(timer); resolve(); });
-      electronProcess.once('message', (message) => {
-        clearTimeout(timer);
-        if (message?.type === 'desktop-ready') resolve();
-        else reject(new Error('Electronから不正な準備応答を受信しました。'));
-      });
-    });
-    if (shuttingDown) return;
-
     const nextBin = path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next');
     const patch = path.join(root, 'scripts', 'node-readlink-eisdir-fix.cjs');
     if (mode === 'start' && !fs.existsSync(path.join(root, '.next', 'BUILD_ID'))) {
       console.info('[desktop] No production build found. Building Next.js...');
+      const buildStartedAt = performance.now();
       await new Promise((resolve, reject) => {
         buildProcess = spawn(process.execPath, ['--require', patch, nextBin, 'build', '--webpack'], {
           cwd: root, env: createChildEnv(), stdio: 'inherit', windowsHide: true,
@@ -216,19 +265,21 @@ export async function runDesktop() {
         buildProcess.once('error', reject);
         buildProcess.once('exit', (code) => code === 0 ? resolve() : reject(new Error(`Build failed (${code})`)));
       });
+      timing('build-ready', buildStartedAt);
     }
     if (shuttingDown) return;
+    const portSearchStartedAt = performance.now();
     const port = await findAvailablePort(basePort, 20, syncPort);
     if (shuttingDown) return;
+    timing('port-selected', portSearchStartedAt);
     const startUrl = `http://127.0.0.1:${port}`;
-    try {
-      const relay = await startSyncRelay({ listenPort: syncPort, targetOrigin: startUrl, log: console.info });
-      if (shuttingDown) { await relay.close(); return; }
-      syncRelay = relay;
-    } catch (error) {
+    const relayStartedAt = performance.now();
+    syncRelayStarting = startSyncRelay({ listenPort: syncPort, targetOrigin: startUrl, log: console.info }).catch((error) => {
       console.warn(`[sync-relay] 同期ポート ${syncPort} を使用できないため、LAN同期を無効にします: ${error.message}`);
-    }
+    });
+    const syncRelay = await syncRelayStarting;
     if (shuttingDown) return;
+    const relayReadyAt = timing(syncRelay ? 'relay-ready' : 'relay-unavailable', relayStartedAt);
     const publicSyncPort = syncRelay ? String(syncRelay.port) : '';
     const syncEnv = { PM_SYNC_PORT: publicSyncPort, PM_SYNC_PUBLIC_PORT: publicSyncPort, PM_DISCOVERY_TOKEN: discoveryToken };
     console.info(`[desktop] Starting Next.js (${mode}) on ${startUrl}`);
@@ -236,30 +287,32 @@ export async function runDesktop() {
     webProcess = spawn(process.execPath, nodeArgs, {
       cwd: root, env: createChildEnv(syncEnv), stdio: 'inherit', windowsHide: true,
     });
+    const nextSpawnedAt = timing('next-spawn', relayReadyAt);
     webProcess.once('error', (error) => { console.error('[desktop] Next.js起動失敗:', error); void shutdown(1); });
     webProcess.once('exit', (code, signal) => {
       if (!shuttingDown) console.error(`[desktop] Web process exited (${code ?? signal})`);
       void shutdown(code ?? 1);
     });
-    const deadline = Date.now() + 120_000;
-    let ready = false;
-    while (!shuttingDown && Date.now() < deadline) {
+    const deadline = nextSpawnedAt + 120_000;
+    while (!shuttingDown && performance.now() < deadline) {
       if (webProcess.exitCode !== null || webProcess.signalCode !== null) throw new Error('Web process exited early');
       try {
         const response = await fetch(startUrl, { signal: AbortSignal.timeout(2000) });
         await response.body?.cancel();
-        if (response.ok) { ready = true; break; }
+        if (response.ok && !shuttingDown) {
+          const readyAt = timing('next-ready', nextSpawnedAt);
+          return { startUrl, syncRelay, readyAt };
+        }
       } catch { /* 起動を待つ */ }
-      await sleep(500);
+      if (!shuttingDown) await sleep(performance.now() - nextSpawnedAt < 8000 ? 100 : 500);
     }
-    if (shuttingDown) return;
-    if (!ready) throw new Error(`Timed out waiting for ${startUrl}`);
+    if (!shuttingDown) throw new Error(`Timed out waiting for ${startUrl}`);
+  };
 
+  const startDiscoveryRefresh = (startUrl, syncRelay) => {
+    if (!syncRelay) return;
     let discoveryIdentity = '';
-    let refreshingDiscovery = false;
     const refreshDiscovery = async () => {
-      if (refreshingDiscovery || shuttingDown) return;
-      refreshingDiscovery = true;
       try {
         const headers = { 'x-pm-discovery-token': discoveryToken };
         const response = await fetch(`${startUrl}/api/sync/discovery`, { headers, signal: AbortSignal.timeout(3000) });
@@ -267,7 +320,7 @@ export async function runDesktop() {
         const self = await response.json();
         const addresses = discoveryAddresses();
         const identity = JSON.stringify({ self, addresses });
-        if (syncRelay && identity !== discoveryIdentity && !shuttingDown) {
+        if (identity !== discoveryIdentity && !shuttingDown) {
           await discovery?.close();
           if (shuttingDown) return;
           const nextDiscovery = await startDiscovery({ self, addresses, port: syncRelay.port, log: console.warn, onPeer: (peer) => {
@@ -280,12 +333,70 @@ export async function runDesktop() {
           discoveryIdentity = discovery.activeInterfaces ? identity : '';
         }
       } catch (error) { console.warn(`[discovery] ${error.message}`); }
-      finally { refreshingDiscovery = false; }
     };
-    await refreshDiscovery();
+    const refresh = () => {
+      if (discoveryRefresh || shuttingDown) return;
+      discoveryRefresh = refreshDiscovery().finally(() => { discoveryRefresh = undefined; });
+    };
+    refresh();
+    discoveryTimer = setInterval(refresh, 30_000);
+  };
+
+  try {
+    instanceServer = await claimDesktopInstance(instancePort, requestFocus);
+    if (!instanceServer) {
+      console.info('[desktop] 既に起動しています。既存のウィンドウを前面に表示しました。');
+      return 0;
+    }
+    for (const [event, handler] of handlers) process.on(event, handler);
+    const lockedAt = timing('runner-lock');
+    console.info(`[desktop] ${new Date().toISOString()} Starting (${mode}), repository: ${root}`);
+    discoveryToken = randomBytes(32).toString('hex');
+    const jobStartedAt = performance.now();
+    await protectWindowsProcessTree();
     if (shuttingDown) return;
-    discoveryTimer = setInterval(() => { void refreshDiscovery(); }, 30_000);
-    electronProcess.send({ type: 'desktop-start', url: startUrl }, (error) => {
+    timing('windows-job-ready', jobStartedAt);
+    const electronPath = createRequire(import.meta.url)('electron');
+    const electronEnv = createChildEnv({ PM_DESKTOP_RUNNER: '1' });
+    delete electronEnv.ELECTRON_RUN_AS_NODE;
+    // Windowsの初回ShowWindowがSW_HIDE扱いになるため、ElectronだけwindowsHideを無効にする。
+    electronProcess = spawn(electronPath, [root], {
+      cwd: root, env: electronEnv, stdio: ['ignore', 'inherit', 'inherit', 'ipc'], windowsHide: false,
+    });
+    const electronSpawnedAt = timing('electron-spawn', lockedAt);
+    electronProcess.once('exit', (code, signal) => { void shutdown(code ?? (signal ? 1 : 0)); });
+    electronProcess.once('error', (error) => { console.error('[desktop] Electron起動失敗:', error); void shutdown(1); });
+    let markElectronOwner;
+    const electronOwnsInstance = new Promise((resolve) => { markElectronOwner = resolve; });
+    let web;
+    const electronReady = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Electronの起動待機がタイムアウトしました。')), 30_000);
+      finishElectronStartup = (readyAt) => {
+        clearTimeout(timer);
+        markElectronOwner();
+        finishElectronStartup = undefined;
+        resolve(readyAt);
+      };
+      electronProcess.on('message', (message) => {
+        if (shuttingDown) return;
+        if (message?.type === 'desktop-instance-owned') markElectronOwner();
+        if (message?.type === 'desktop-ready' && finishElectronStartup) {
+          finishElectronStartup(timing('electron-ready', electronSpawnedAt));
+        }
+        if (message?.type === 'desktop-window-shown' && desktopStartAt !== undefined && !windowShown) {
+          windowShown = true;
+          timing('window-shown', desktopStartAt);
+          if (focusPending) sendFocus();
+          startDiscoveryRefresh(web.startUrl, web.syncRelay);
+        }
+      });
+    });
+    // Electron自身の排他も確認し、旧版や配布版が起動中の場合はNext.jsを立ち上げない。
+    const [webReady, electronReadyAt] = await Promise.all([electronOwnsInstance.then(startWebServer), electronReady]);
+    if (shuttingDown) return;
+    web = webReady;
+    desktopStartAt = timing('desktop-start', Math.max(web.readyAt, electronReadyAt));
+    electronProcess.send({ type: 'desktop-start', url: web.startUrl }, (error) => {
       if (error && !shuttingDown) { console.error('[desktop] Electron通信失敗:', error); void shutdown(1); }
     });
   } catch (error) {

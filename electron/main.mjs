@@ -8,6 +8,7 @@ import { createChildEnv, protectWindowsProcessTree, terminateProcessTree } from 
 import { APP_ID, APP_NAME, repositoryRoot, shortcutDetails, updateShortcutLinks } from '../scripts/create-shortcuts.mjs';
 
 const { app, BrowserWindow, shell } = electron;
+const launchedByRunner = process.env.PM_DESKTOP_RUNNER === '1';
 
 app.setAppUserModelId(APP_ID);
 const ownsInstance = app.requestSingleInstanceLock();
@@ -35,8 +36,14 @@ const focusWindow = () => {
 
 app.on('second-instance', focusWindow);
 
+const notifyRunner = (type, callback = (error) => {
+  if (error) console.warn('[desktop] ランチャーへの通知に失敗しました:', error);
+}) => {
+  if (launchedByRunner) process.send?.({ type }, callback);
+};
+
 const runnerStartUrl = async () => {
-  if (process.env.PM_DESKTOP_RUNNER !== '1') return START_URL;
+  if (!launchedByRunner) return START_URL;
   if (!process.send) throw new Error('desktop-runnerとのIPC接続がありません。');
   return new Promise((resolve, reject) => {
     process.once('message', (message) => {
@@ -44,7 +51,8 @@ const runnerStartUrl = async () => {
       else reject(new Error('desktop-runnerから不正な起動URLを受信しました。'));
     });
     process.once('disconnect', () => app.quit());
-    process.send({ type: 'desktop-ready' }, (error) => { if (error) reject(error); });
+    process.on('message', (message) => { if (message?.type === 'desktop-focus') focusWindow(); });
+    notifyRunner('desktop-ready', (error) => { if (error) reject(error); });
   });
 };
 
@@ -187,6 +195,7 @@ function createWindow(startUrl) {
   });
 
   primaryWindow = win;
+  win.once('show', () => notifyRunner('desktop-window-shown'));
   if (process.platform === 'win32') {
     const details = shortcutDetails(appRoot, app.isPackaged ? process.execPath : undefined);
     win.setAppDetails({
@@ -242,6 +251,7 @@ function createWindow(startUrl) {
   });
 }
 
+if (ownsInstance) notifyRunner('desktop-instance-owned');
 if (ownsInstance) app.whenReady().then(async () => {
   if (process.platform === 'win32') {
     try {
