@@ -43,8 +43,8 @@ export function NewsFilterPane({
             onClick={() => onModeChange(value)}
             className={`h-6 shrink-0 border px-2.5 text-[11px] ${index === 0 ? 'rounded-l' : ''} ${index === MODES.length - 1 ? 'rounded-r' : ''} ${index > 0 ? '-ml-px' : ''} ${
               mode === value
-                ? 'border-[#6b5226] bg-[var(--pm-active-bg)] text-[var(--pm-active-text)]'
-                : 'border-[var(--pm-input-border)] bg-[#1d2530] text-[#c3ccd8] hover:border-[var(--pm-accent)]'
+                ? 'border-[var(--pm-active-border)] bg-[var(--pm-active-bg)] text-[var(--pm-active-text)]'
+                : 'border-[var(--pm-input-border)] bg-[var(--pm-button-bg)] text-[var(--pm-filter-text)] hover:border-[var(--pm-accent)]'
             }`}
           >
             {label}

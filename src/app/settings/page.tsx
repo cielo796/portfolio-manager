@@ -5,8 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { Database, Download, Plus, Trash2, Upload } from 'lucide-react';
-import { Market, TickerPreset } from '@/types';
+import { Market, TickerPreset, WatchlistKey } from '@/types';
 import { normalizeFxSymbol } from '@/lib/utils';
+import { dualRegisterMessage, type DualRegisterMessage, type DualRegisterResult } from '@/lib/dual-register';
+import { WATCHLIST_TABS } from '@/components/watchlist/constants';
 import { SyncSettings } from '@/components/settings/sync-settings';
 import { DisplaySettingsSection } from '@/components/shell/display-settings';
 
@@ -38,6 +40,9 @@ export default function SettingsPage() {
   const [tickerSymbol, setTickerSymbol] = useState('');
   const [tickerMarket, setTickerMarket] = useState<Market>('US');
   const [tickerName, setTickerName] = useState('');
+  const [addToWatchlist, setAddToWatchlist] = useState(false);
+  const [watchlistListKey, setWatchlistListKey] = useState<WatchlistKey>('main');
+  const [tickerMessage, setTickerMessage] = useState<DualRegisterMessage | null>(null);
 
   useEffect(() => {
     const loadTickerPresets = async () => {
@@ -71,42 +76,89 @@ export default function SettingsPage() {
     e.preventDefault();
 
     const normalizedSymbol = normalizeInputSymbol(tickerSymbol, tickerMarket);
+    const trimmedName = tickerName.trim();
+    setTickerMessage(null);
     if (!normalizedSymbol) {
-      alert('ティッカーを入力してください。');
+      setTickerMessage({ tone: 'error', text: 'ティッカーを入力してください。' });
       return;
     }
     if (tickerMarket === 'FX' && !isSupportedFxSymbol(normalizedSymbol)) {
-      alert('FXのティッカーはJPYまたはUSD建ての6文字の通貨ペアで入力してください（例: USDJPY、EURUSD）。');
+      setTickerMessage({
+        tone: 'error',
+        text: 'FXのティッカーはJPYまたはUSD建ての6文字の通貨ペアで入力してください（例: USDJPY、EURUSD）。',
+      });
+      return;
+    }
+    if (addToWatchlist && tickerMarket === 'JP' && !trimmedName) {
+      setTickerMessage({
+        tone: 'error',
+        text: '日本株を登録銘柄にも追加するには会社名を入力してください。',
+      });
       return;
     }
 
+    const listLabel = WATCHLIST_TABS.find((tab) => tab.key === watchlistListKey)?.label ?? watchlistListKey;
+
     setIsSubmittingTicker(true);
     try {
-      const response = await fetch('/api/tickers', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          symbol: normalizedSymbol,
-          market: tickerMarket,
-          name: tickerName.trim() || undefined,
-        }),
-      });
-      if (response.status === 409) {
-        alert('このティッカーはすでに登録されています。');
-        return;
-      }
-      if (!response.ok) {
-        throw new Error('failed_to_create_ticker_preset');
+      let tickerStatus: DualRegisterResult['ticker'] = 'skipped';
+      try {
+        const response = await fetch('/api/tickers', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            symbol: normalizedSymbol,
+            market: tickerMarket,
+            name: trimmedName || undefined,
+          }),
+        });
+        if (response.status === 201) {
+          const data = (await response.json()) as { tickerPreset: TickerPreset };
+          setTickerPresets((prev) => sortTickerPresets([data.tickerPreset, ...prev]));
+          tickerStatus = 'added';
+        } else if (response.status === 409) {
+          tickerStatus = 'exists';
+        } else {
+          tickerStatus = 'failed';
+        }
+      } catch {
+        tickerStatus = 'failed';
       }
 
-      const data = (await response.json()) as { tickerPreset: TickerPreset };
-      setTickerPresets((prev) => sortTickerPresets([data.tickerPreset, ...prev]));
-      setTickerSymbol('');
-      setTickerName('');
-    } catch {
-      alert('ティッカーを追加できませんでした。');
+      let watchlistStatus: DualRegisterResult['watchlist'] = 'skipped';
+      if (addToWatchlist) {
+        try {
+          const response = await fetch('/api/watchlist', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              symbol: normalizedSymbol,
+              name: trimmedName || undefined,
+              market: tickerMarket,
+              list_key: watchlistListKey,
+            }),
+          });
+          if (response.status === 201) {
+            watchlistStatus = 'added';
+          } else if (response.status === 409) {
+            watchlistStatus = 'exists';
+          } else {
+            watchlistStatus = 'failed';
+          }
+        } catch {
+          watchlistStatus = 'failed';
+        }
+      }
+
+      if (tickerStatus === 'added' || watchlistStatus === 'added') {
+        setTickerSymbol('');
+        setTickerName('');
+      }
+      setTickerMessage(dualRegisterMessage({ ticker: tickerStatus, watchlist: watchlistStatus }, listLabel));
     } finally {
       setIsSubmittingTicker(false);
     }
@@ -186,8 +238,8 @@ export default function SettingsPage() {
   return (
     <div className="p-2">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-100">設定</h1>
-        <p className="text-sm text-slate-500 mt-1">ティッカー、バックアップ、保存先の管理</p>
+        <h1 className="text-2xl font-bold text-(color:--pm-text-strong)">設定</h1>
+        <p className="text-sm text-(color:--pm-text-tertiary) mt-1">ティッカー、バックアップ、保存先の管理</p>
       </div>
 
       <SyncSettings />
@@ -196,13 +248,13 @@ export default function SettingsPage() {
       <Card className="mb-6">
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Database className="w-5 h-5 text-blue-400" />
+            <Database className="w-5 h-5 text-(color:--pm-ui-blue)" />
             <CardTitle>データベース</CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-slate-400">
+        <CardContent className="space-y-2 text-sm text-(color:--pm-text-subtle)">
           <p>データはこのPCのSQLiteデータベースに保存されます。</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-(color:--pm-text-tertiary)">
             DBファイル: <code>data/portfolio.db</code>
           </p>
         </CardContent>
@@ -237,6 +289,43 @@ export default function SettingsPage() {
                 disabled={isSubmittingTicker}
               />
             </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <label className="flex items-center gap-2 pb-2.5 text-sm text-(color:--pm-text-secondary)">
+                <input
+                  type="checkbox"
+                  checked={addToWatchlist}
+                  onChange={(e) => setAddToWatchlist(e.target.checked)}
+                  disabled={isSubmittingTicker}
+                  className="h-4 w-4 accent-(--pm-control-blue)"
+                />
+                登録銘柄にも追加する
+              </label>
+              {addToWatchlist && (
+                <div className="sm:w-48">
+                  <Select
+                    label="追加先リスト"
+                    value={watchlistListKey}
+                    onChange={(e) => setWatchlistListKey(e.target.value as WatchlistKey)}
+                    options={WATCHLIST_TABS.map((tab) => ({ value: tab.key, label: tab.label }))}
+                    disabled={isSubmittingTicker}
+                  />
+                </div>
+              )}
+            </div>
+            {tickerMessage && (
+              <p
+                role={tickerMessage.tone === 'error' ? 'alert' : 'status'}
+                className={`text-sm ${
+                  tickerMessage.tone === 'error'
+                    ? 'text-(color:--pm-status-error)'
+                    : tickerMessage.tone === 'warn'
+                      ? 'text-(color:--pm-status-warning-strong)'
+                      : 'text-(color:--pm-status-success)'
+                }`}
+              >
+                {tickerMessage.text}
+              </p>
+            )}
             <div className="flex justify-end">
               <Button type="submit" disabled={isSubmittingTicker}>
                 <Plus className="w-4 h-4" />
@@ -248,19 +337,19 @@ export default function SettingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-sm text-slate-400 border-b border-slate-700/50">
+                <tr className="text-left text-sm text-(color:--pm-text-subtle) border-b border-(--pm-card-border)">
                   <th className="py-2 font-medium">ティッカー</th>
                   <th className="py-2 font-medium">市場</th>
                   <th className="py-2 font-medium">名称</th>
                   <th className="py-2 text-right font-medium">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-700/30">
+              <tbody className="divide-y divide-(--pm-legacy-divider)">
                 {tickerPresets.map((preset) => (
                   <tr key={preset.id}>
-                    <td className="py-2 text-slate-200">{preset.symbol}</td>
-                    <td className="py-2 text-slate-300">{preset.market}</td>
-                    <td className="py-2 text-slate-300">{preset.name || '-'}</td>
+                    <td className="py-2 text-(color:--pm-text-emphasis)">{preset.symbol}</td>
+                    <td className="py-2 text-(color:--pm-text-secondary)">{preset.market}</td>
+                    <td className="py-2 text-(color:--pm-text-secondary)">{preset.name || '-'}</td>
                     <td className="py-2 text-right">
                       <Button size="sm" variant="danger" onClick={() => handleDeleteTickerPreset(preset.id)}>
                         <Trash2 className="w-4 h-4" />
@@ -274,9 +363,9 @@ export default function SettingsPage() {
           </div>
 
           {!isLoadingTickers && tickerPresets.length === 0 && (
-            <div className="text-sm text-slate-500">登録されたティッカーはありません。</div>
+            <div className="text-sm text-(color:--pm-text-tertiary)">登録されたティッカーはありません。</div>
           )}
-          {isLoadingTickers && <div className="text-sm text-slate-500">ティッカーを読み込み中…</div>}
+          {isLoadingTickers && <div className="text-sm text-(color:--pm-text-tertiary)">ティッカーを読み込み中…</div>}
         </CardContent>
       </Card>
 
@@ -291,16 +380,16 @@ export default function SettingsPage() {
               バックアップを書き出す
             </Button>
             <label className="cursor-pointer">
-              <span className="inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 bg-slate-700 hover:bg-slate-600 text-slate-100 focus:ring-slate-500 px-4 py-2 text-sm gap-2">
+              <span className="inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-(--pm-recessed-bg) bg-(--pm-secondary-button-bg) hover:bg-(--pm-secondary-button-hover) text-(color:--pm-text-strong) focus:ring-(--pm-control-neutral) px-4 py-2 text-sm gap-2">
                 <Upload className="w-4 h-4" />
                 バックアップを読み込む
               </span>
               <input type="file" accept=".json" onChange={handleImport} className="hidden" />
             </label>
           </div>
-          <hr className="border-slate-700" />
+          <hr className="border-(--pm-legacy-border)" />
           <div>
-            <p className="text-sm text-slate-400 mb-3">すべてのデータを削除してアプリを初期化します。</p>
+            <p className="text-sm text-(color:--pm-text-subtle) mb-3">すべてのデータを削除してアプリを初期化します。</p>
             <Button variant="danger" onClick={handleClearData}>
               <Trash2 className="w-4 h-4" />
               すべてのデータを削除
@@ -314,7 +403,7 @@ export default function SettingsPage() {
           <CardTitle>バージョン</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-sm text-slate-400 space-y-1">
+          <div className="text-sm text-(color:--pm-text-subtle) space-y-1">
             <p>Portfolio Manager v0.1.0</p>
           </div>
         </CardContent>

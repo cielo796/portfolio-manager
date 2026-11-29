@@ -134,7 +134,7 @@ export function HoldingsWorkspace({ rows, usdJpy, total, initialSelectedId, onAd
     <div className="flex shrink-0 items-center gap-2 py-1">
       <h1 className="mr-2 shrink-0 text-sm font-semibold">保有銘柄</h1>
       <div role="group" aria-label="グループ化" className="flex shrink-0">
-        {([['market', '市場'], ['sector', 'セクター'], ['account', '口座'], ['none', 'なし']] as const).map(([key, label]) => <button type="button" key={key} aria-pressed={grouping === key} onClick={() => setGrouping(key)} className={`pm-button rounded-none first:rounded-l last:rounded-r ${grouping === key ? '!border-[#6b5226] !bg-[var(--pm-active-bg)] !text-[var(--pm-active-text)]' : ''}`}>{label}</button>)}
+        {([['market', '市場'], ['sector', 'セクター'], ['account', '口座'], ['none', 'なし']] as const).map(([key, label]) => <button type="button" key={key} aria-pressed={grouping === key} onClick={() => setGrouping(key)} className={`pm-button rounded-none first:rounded-l last:rounded-r ${grouping === key ? '!border-[var(--pm-active-border)] !bg-[var(--pm-active-bg)] !text-[var(--pm-active-text)]' : ''}`}>{label}</button>)}
       </div>
       <input type="search" aria-label="保有銘柄を絞り込み" placeholder="コード・銘柄名・メモで絞り込み" value={filter} onChange={(event) => setFilter(event.target.value)} className="h-7 min-w-20 flex-1 rounded border border-[var(--pm-input-border)] bg-[var(--pm-bg)] px-2" />
       <HoldingsAllocationPopover holdings={filtered.map((row) => row.holding)} usdJpy={usdJpy} />
@@ -147,7 +147,7 @@ export function HoldingsWorkspace({ rows, usdJpy, total, initialSelectedId, onAd
         </div>
       </details>
       <button type="button" className="pm-button" onClick={exportCsv}>CSV出力</button>
-      <button type="button" className="pm-button !border-[var(--pm-accent)] !bg-[var(--pm-accent)] !text-[#1a1205]" onClick={onAdd}>＋ 保有を追加</button>
+      <button type="button" className="pm-button !border-[var(--pm-accent)] !bg-[var(--pm-accent)] !text-[var(--pm-on-accent)]" onClick={onAdd}>＋ 保有を追加</button>
       <button type="button" className="pm-button" onClick={onRecord}>売買を記録</button>
     </div>
     {menu.errorElement}
@@ -188,7 +188,7 @@ export function HoldingsWorkspace({ rows, usdJpy, total, initialSelectedId, onAd
                 const nextId = displayRows[index]?.id;
                 if (nextId) { setSelectedId(nextId); document.getElementById(`holding-${nextId}`)?.focus(); }
               }
-            }} id={`holding-${row.id}`} onDragStart={(event) => { if (!canReorder) return; setDraggedId(row.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', row.id); }} onDragEnd={() => { setDraggedId(undefined); setDropId(undefined); }} onDragOver={(event) => { if (canReorder && draggedId) { event.preventDefault(); setDropId(row.id); } }} onDrop={(event) => { event.preventDefault(); void drop(row.id); }} className={`grid cursor-pointer items-center border-b border-[var(--pm-divider)] hover:bg-[#18212d] ${selected?.holding.id === row.id ? '!bg-[#1a2638]' : ''} ${dropId === row.id ? 'outline outline-[var(--pm-accent)]' : ''} ${draggedId === row.id ? 'opacity-50' : ''}`} style={gridStyle}>
+            }} id={`holding-${row.id}`} onDragStart={(event) => { if (!canReorder) return; setDraggedId(row.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', row.id); }} onDragEnd={() => { setDraggedId(undefined); setDropId(undefined); }} onDragOver={(event) => { if (canReorder && draggedId) { event.preventDefault(); setDropId(row.id); } }} onDrop={(event) => { event.preventDefault(); void drop(row.id); }} className={`grid cursor-pointer items-center border-b border-[var(--pm-divider)] hover:bg-[var(--pm-hover-row)] ${selected?.holding.id === row.id ? '!bg-[var(--pm-selected-row)]' : ''} ${dropId === row.id ? 'outline outline-[var(--pm-accent)]' : ''} ${draggedId === row.id ? 'opacity-50' : ''}`} style={gridStyle}>
               {row.getVisibleCells().map((cell) => {
                 const meta = HOLDING_COLUMNS.find((column) => column.id === cell.column.id)!;
                 const value = row.original.values[meta.id];

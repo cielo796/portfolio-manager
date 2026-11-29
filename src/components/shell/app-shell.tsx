@@ -14,8 +14,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sync = useShellSync();
   const { market, marketError, refreshMarket } = useMarketData();
   const style = {
-    '--pm-up': settings.updown === 'jp' ? '#ff5c5c' : '#2fc677',
-    '--pm-down': settings.updown === 'jp' ? '#4ea2ff' : '#ff5c5c',
+    '--pm-up': settings.updown === 'jp' ? 'var(--pm-rise-jp)' : 'var(--pm-rise-us)',
+    '--pm-down': settings.updown === 'jp' ? 'var(--pm-fall-jp)' : 'var(--pm-rise-jp)',
     '--pm-row-h': settings.density === 'compact' ? '24px' : '32px',
   } as CSSProperties;
   return <RefreshProvider><div className="pm-shell" style={style} data-density={settings.density}>

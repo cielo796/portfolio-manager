@@ -201,18 +201,18 @@ export const AddHoldingModal: React.FC<AddHoldingModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-(--pm-scrim) backdrop-blur-sm"
         onClick={onClose}
       />
       
       {/* Modal */}
-      <div className="relative bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+      <div className="relative bg-(--pm-legacy-surface) border border-(--pm-legacy-border) rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
-          <h2 className="text-lg font-semibold text-slate-100">ポジションを追加</h2>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-(--pm-legacy-border)">
+          <h2 className="text-lg font-semibold text-(color:--pm-text-strong)">ポジションを追加</h2>
           <button
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-200 transition-colors"
+            className="p-1 text-(color:--pm-text-subtle) hover:text-(color:--pm-text-emphasis) transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -405,12 +405,12 @@ export const AddHoldingModal: React.FC<AddHoldingModalProps> = ({
           )}
 
           {isCashPosition && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-(color:--pm-text-tertiary)">
               現金ポジションはティッカー登録なしで金額を直接入力できます。カンマ付きの貼り付けにも対応しています。
             </p>
           )}
           {isFxPosition && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-(color:--pm-text-tertiary)">
               FXは通貨ペア（6文字）で入力してください。数量 x 建値で評価額を計算します。
             </p>
           )}

@@ -37,6 +37,6 @@ export function HoldingActionModal({ mode, row, onClose }: { mode: 'add' | Trans
         initial={{ portfolio_id: holding.portfolio_id, symbol: holding.symbol, market: holding.market, name: holding.name,
           type: mode, shares: mode === 'sell' ? holding.shares : 0, price: holding.current_price ?? 0 }}
         onClose={onClose} onSubmit={(input) => submit('/api/transactions', input)} />}
-    {error && <p role="alert" className="fixed bottom-4 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] p-3 text-xs text-[#ff5c5c]">{error}</p>}
+    {error && <p role="alert" className="fixed bottom-4 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] p-3 text-xs text-[var(--pm-danger)]">{error}</p>}
   </>;
 }

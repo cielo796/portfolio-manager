@@ -17,9 +17,287 @@
   --pm-active-bg: #2a2214;
   --pm-active-text: #f5b955;
   --pm-selected-row: #1a2638;
-  --pm-up: #ff5c5c;
-  --pm-down: #4ea2ff;
+  --pm-up: var(--pm-rise-jp);
+  --pm-down: var(--pm-fall-jp);
   --pm-row-h: 24px;
+
+  --pm-rise-jp: #ff5c5c;
+  --pm-fall-jp: #4ea2ff;
+  --pm-rise-us: #2fc677;
+  --pm-danger: #ff5c5c;
+  --pm-active-border: #6b5226;
+  --pm-on-accent: #1a1205;
+  --pm-hover-row: #18212d;
+  --pm-teal: #2dd4bf;
+  --pm-teal-border: #1f5c55;
+  --pm-symbol-badge-text: #9cc4ff;
+  --pm-symbol-badge-bg: #17253a;
+  --pm-held-text: #7acba5;
+  --pm-held-border: #365e4d;
+  --pm-button-bg: #1d2530;
+  --pm-filter-text: #c3ccd8;
+  --pm-buy-border: #34507a;
+  --pm-heatmap-text: #f3f6fa;
+  --pm-chart-label: #0b0f14;
+  --pm-market-state-bg: var(--pm-border);
+  --pm-scroll-track: #1e293b;
+  --pm-scroll-thumb: #475569;
+  --pm-scroll-thumb-hover: #64748b;
+  --pm-drag-indicator: rgba(96,165,250,0.9);
+
+  /* 既存の Tailwind パレットと透明度をダーク配色に引き継ぐ。 */
+  --pm-text-strong: oklch(96.8% 0.007 247.896);
+  --pm-text-emphasis: oklch(92.9% 0.013 255.508);
+  --pm-text-secondary: oklch(86.9% 0.022 252.894);
+  --pm-text-subtle: oklch(70.4% 0.04 256.788);
+  --pm-text-tertiary: oklch(55.4% 0.046 257.417);
+  --pm-text-quiet: oklch(44.6% 0.043 257.281);
+  --pm-legacy-surface: oklch(27.9% 0.041 260.031);
+  --pm-card-bg: color-mix(in oklab, oklch(27.9% 0.041 260.031) 50%, transparent);
+  --pm-recessed-bg: oklch(20.8% 0.042 265.755);
+  --pm-inset-bg: color-mix(in oklab, oklch(20.8% 0.042 265.755) 30%, transparent);
+  --pm-edit-bg: color-mix(in oklab, oklch(20.8% 0.042 265.755) 70%, transparent);
+  --pm-secondary-button-bg: oklch(37.2% 0.044 257.287);
+  --pm-secondary-button-hover: oklch(44.6% 0.043 257.281);
+  --pm-neutral-tint: color-mix(in oklab, oklch(37.2% 0.044 257.287) 50%, transparent);
+  --pm-legacy-hover-soft: color-mix(in oklab, oklch(37.2% 0.044 257.287) 20%, transparent);
+  --pm-legacy-hover: color-mix(in oklab, oklch(37.2% 0.044 257.287) 30%, transparent);
+  --pm-legacy-hover-strong: color-mix(in oklab, oklch(37.2% 0.044 257.287) 40%, transparent);
+  --pm-legacy-border: oklch(37.2% 0.044 257.287);
+  --pm-card-border: color-mix(in oklab, oklch(37.2% 0.044 257.287) 50%, transparent);
+  --pm-legacy-row-border: color-mix(in oklab, oklch(37.2% 0.044 257.287) 40%, transparent);
+  --pm-legacy-divider: color-mix(in oklab, oklch(37.2% 0.044 257.287) 30%, transparent);
+  --pm-field-border: oklch(44.6% 0.043 257.281);
+  --pm-field-border-soft: color-mix(in oklab, oklch(44.6% 0.043 257.281) 50%, transparent);
+  --pm-field-focus: color-mix(in oklab, oklch(62.3% 0.214 259.815) 50%, transparent);
+  --pm-control-blue: oklch(62.3% 0.214 259.815);
+  --pm-control-neutral: oklch(55.4% 0.046 257.417);
+  --pm-control-danger: oklch(63.7% 0.237 25.331);
+  --pm-control-danger-soft: color-mix(in oklab, oklch(63.7% 0.237 25.331) 50%, transparent);
+  --pm-solid-button-text: #fff;
+  --pm-primary-button-bg: oklch(54.6% 0.245 262.881);
+  --pm-primary-button-hover: oklch(62.3% 0.214 259.815);
+  --pm-danger-button-bg: oklch(57.7% 0.245 27.325);
+  --pm-danger-button-hover: oklch(63.7% 0.237 25.331);
+  --pm-status-error: oklch(70.4% 0.191 22.216);
+  --pm-status-success: oklch(76.5% 0.177 163.223);
+  --pm-status-warning: oklch(87.9% 0.169 91.605);
+  --pm-status-warning-strong: oklch(82.8% 0.189 84.429);
+  --pm-ui-blue: oklch(70.7% 0.165 254.624);
+  --pm-ui-blue-hover: oklch(80.9% 0.105 251.813);
+  --pm-ui-cyan: oklch(78.9% 0.154 211.53);
+  --pm-ui-rose: oklch(71.2% 0.194 13.428);
+  --pm-blue-tint: color-mix(in oklab, oklch(62.3% 0.214 259.815) 20%, transparent);
+  --pm-drag-bg: color-mix(in oklab, oklch(62.3% 0.214 259.815) 10%, transparent);
+  --pm-blue-border: color-mix(in oklab, oklch(62.3% 0.214 259.815) 30%, transparent);
+  --pm-blue-border-soft: color-mix(in oklab, oklch(62.3% 0.214 259.815) 20%, transparent);
+  --pm-cyan-tint: color-mix(in oklab, oklch(71.5% 0.143 215.221) 20%, transparent);
+  --pm-cyan-border: color-mix(in oklab, oklch(71.5% 0.143 215.221) 30%, transparent);
+  --pm-green-tint: color-mix(in oklab, oklch(69.6% 0.17 162.48) 20%, transparent);
+  --pm-green-border: color-mix(in oklab, oklch(69.6% 0.17 162.48) 30%, transparent);
+  --pm-red-tint: color-mix(in oklab, oklch(63.7% 0.237 25.331) 20%, transparent);
+  --pm-red-border: color-mix(in oklab, oklch(63.7% 0.237 25.331) 30%, transparent);
+  --pm-rose-tint: color-mix(in oklab, oklch(64.5% 0.246 16.439) 20%, transparent);
+  --pm-rose-border: color-mix(in oklab, oklch(64.5% 0.246 16.439) 30%, transparent);
+  --pm-gray-tint: color-mix(in oklab, oklch(55.4% 0.046 257.417) 20%, transparent);
+  --pm-gray-border: color-mix(in oklab, oklch(55.4% 0.046 257.417) 30%, transparent);
+  --pm-summary-gradient-start: color-mix(in oklab, oklch(54.6% 0.245 262.881) 20%, transparent);
+  --pm-summary-gradient-end: color-mix(in oklab, oklch(55.8% 0.288 302.321) 20%, transparent);
+  --pm-scrim: color-mix(in oklab, #000 60%, transparent);
+}
+
+[data-pm-theme='paper'] {
+  --background: var(--pm-bg);
+  --foreground: var(--pm-text);
+  --pm-bg: #f4efe4;
+  --pm-panel: #fbf7ed;
+  --pm-heading: #e8dfcf;
+  --pm-group: #eee6d7;
+  --pm-border: #84735f;
+  --pm-divider: #9b8b77;
+  --pm-input-border: #796952;
+  --pm-text: #352d25;
+  --pm-muted: #635647;
+  --pm-link: #1d4c80;
+  --pm-accent: #794408;
+  --pm-active-bg: #ebd5aa;
+  --pm-active-text: #6b410e;
+  --pm-selected-row: #d8c9b0;
+  --pm-rise-jp: #922326;
+  --pm-fall-jp: #214d80;
+  --pm-rise-us: #205a38;
+  --pm-danger: #922326;
+  --pm-active-border: #89632d;
+  --pm-on-accent: #fffaf0;
+  --pm-hover-row: #e7dbc7;
+  --pm-teal: #165d55;
+  --pm-teal-border: #447970;
+  --pm-symbol-badge-text: #234568;
+  --pm-symbol-badge-bg: #e2e8ec;
+  --pm-held-text: #285d43;
+  --pm-held-border: #537662;
+  --pm-button-bg: #ebe1d2;
+  --pm-filter-text: #4b4034;
+  --pm-buy-border: #547296;
+  --pm-market-state-bg: var(--pm-group);
+  --pm-scroll-track: #e8dfcf;
+  --pm-scroll-thumb: #8b7b68;
+  --pm-scroll-thumb-hover: #6c5e4c;
+  --pm-drag-indicator: #385e86;
+  --pm-text-strong: var(--pm-text);
+  --pm-text-emphasis: var(--pm-text);
+  --pm-text-secondary: #4b4034;
+  --pm-text-subtle: var(--pm-muted);
+  --pm-text-tertiary: #685b4b;
+  --pm-text-quiet: #6e6252;
+  --pm-legacy-surface: var(--pm-panel);
+  --pm-card-bg: var(--pm-panel);
+  --pm-recessed-bg: var(--pm-bg);
+  --pm-inset-bg: var(--pm-group);
+  --pm-edit-bg: var(--pm-bg);
+  --pm-secondary-button-bg: var(--pm-button-bg);
+  --pm-secondary-button-hover: var(--pm-hover-row);
+  --pm-neutral-tint: var(--pm-hover-row);
+  --pm-legacy-hover-soft: var(--pm-hover-row);
+  --pm-legacy-hover: var(--pm-hover-row);
+  --pm-legacy-hover-strong: var(--pm-selected-row);
+  --pm-legacy-border: var(--pm-border);
+  --pm-card-border: var(--pm-border);
+  --pm-legacy-row-border: var(--pm-divider);
+  --pm-legacy-divider: var(--pm-divider);
+  --pm-field-border: var(--pm-input-border);
+  --pm-field-border-soft: var(--pm-input-border);
+  --pm-field-focus: #47678b;
+  --pm-control-blue: #365986;
+  --pm-control-neutral: var(--pm-input-border);
+  --pm-control-danger: var(--pm-danger);
+  --pm-control-danger-soft: var(--pm-danger);
+  --pm-primary-button-bg: #2a4c77;
+  --pm-primary-button-hover: #345c8b;
+  --pm-danger-button-bg: #932b2e;
+  --pm-danger-button-hover: #a53a39;
+  --pm-status-error: var(--pm-danger);
+  --pm-status-success: var(--pm-rise-us);
+  --pm-status-warning: var(--pm-active-text);
+  --pm-status-warning-strong: var(--pm-accent);
+  --pm-ui-blue: var(--pm-link);
+  --pm-ui-blue-hover: #163d66;
+  --pm-ui-cyan: #14576a;
+  --pm-ui-rose: #882946;
+  --pm-blue-tint: #e0e7ee;
+  --pm-drag-bg: var(--pm-selected-row);
+  --pm-blue-border: var(--pm-buy-border);
+  --pm-blue-border-soft: #798b9d;
+  --pm-cyan-tint: #dce9e7;
+  --pm-cyan-border: #50777b;
+  --pm-green-tint: #e1e9da;
+  --pm-green-border: var(--pm-held-border);
+  --pm-red-tint: #f2dfd9;
+  --pm-red-border: #a86b61;
+  --pm-rose-tint: #f2dfe3;
+  --pm-rose-border: #a26576;
+  --pm-gray-tint: var(--pm-group);
+  --pm-gray-border: var(--pm-input-border);
+  --pm-summary-gradient-start: #e7e8ed;
+  --pm-summary-gradient-end: #eee4eb;
+  --pm-scrim: color-mix(in oklab, #000 45%, transparent);
+}
+
+[data-pm-theme='light'] {
+  --background: var(--pm-bg);
+  --foreground: var(--pm-text);
+  --pm-bg: #ffffff;
+  --pm-panel: #f9fbfd;
+  --pm-heading: #eef2f6;
+  --pm-group: #f1f5f9;
+  --pm-border: #718197;
+  --pm-divider: #8191a4;
+  --pm-input-border: #65758a;
+  --pm-text: #121b2a;
+  --pm-muted: #475569;
+  --pm-link: #174780;
+  --pm-accent: #7c4105;
+  --pm-active-bg: #fce9ce;
+  --pm-active-text: #713d05;
+  --pm-selected-row: #b8cfe9;
+  --pm-rise-jp: #a51c2b;
+  --pm-fall-jp: #174780;
+  --pm-rise-us: #165a36;
+  --pm-danger: #a51c2b;
+  --pm-active-border: #975d16;
+  --pm-on-accent: #ffffff;
+  --pm-hover-row: #e0ecf8;
+  --pm-teal: #0b594f;
+  --pm-teal-border: #348075;
+  --pm-symbol-badge-text: #203f68;
+  --pm-symbol-badge-bg: #e0eefb;
+  --pm-held-text: #1b5a3d;
+  --pm-held-border: #44775d;
+  --pm-button-bg: #e9eff6;
+  --pm-filter-text: #344256;
+  --pm-buy-border: #456b98;
+  --pm-market-state-bg: var(--pm-group);
+  --pm-scroll-track: #edf2f6;
+  --pm-scroll-thumb: #7c8da2;
+  --pm-scroll-thumb-hover: #5c6e84;
+  --pm-drag-indicator: #245d9d;
+  --pm-text-strong: var(--pm-text);
+  --pm-text-emphasis: var(--pm-text);
+  --pm-text-secondary: #344256;
+  --pm-text-subtle: var(--pm-muted);
+  --pm-text-tertiary: #516176;
+  --pm-text-quiet: #59697d;
+  --pm-legacy-surface: var(--pm-panel);
+  --pm-card-bg: var(--pm-panel);
+  --pm-recessed-bg: var(--pm-bg);
+  --pm-inset-bg: var(--pm-group);
+  --pm-edit-bg: var(--pm-bg);
+  --pm-secondary-button-bg: var(--pm-button-bg);
+  --pm-secondary-button-hover: var(--pm-hover-row);
+  --pm-neutral-tint: var(--pm-hover-row);
+  --pm-legacy-hover-soft: var(--pm-hover-row);
+  --pm-legacy-hover: var(--pm-hover-row);
+  --pm-legacy-hover-strong: var(--pm-selected-row);
+  --pm-legacy-border: var(--pm-border);
+  --pm-card-border: var(--pm-border);
+  --pm-legacy-row-border: var(--pm-divider);
+  --pm-legacy-divider: var(--pm-divider);
+  --pm-field-border: var(--pm-input-border);
+  --pm-field-border-soft: var(--pm-input-border);
+  --pm-field-focus: #345d91;
+  --pm-control-blue: #225488;
+  --pm-control-neutral: var(--pm-input-border);
+  --pm-control-danger: var(--pm-danger);
+  --pm-control-danger-soft: var(--pm-danger);
+  --pm-primary-button-bg: #1d4b83;
+  --pm-primary-button-hover: #245e9b;
+  --pm-danger-button-bg: #a51c2b;
+  --pm-danger-button-hover: #b72c39;
+  --pm-status-error: var(--pm-danger);
+  --pm-status-success: var(--pm-rise-us);
+  --pm-status-warning: var(--pm-active-text);
+  --pm-status-warning-strong: var(--pm-accent);
+  --pm-ui-blue: var(--pm-link);
+  --pm-ui-blue-hover: #123762;
+  --pm-ui-cyan: #104c63;
+  --pm-ui-rose: #98213f;
+  --pm-blue-tint: #dce9f8;
+  --pm-drag-bg: var(--pm-selected-row);
+  --pm-blue-border: var(--pm-buy-border);
+  --pm-blue-border-soft: #6c87a3;
+  --pm-cyan-tint: #d9eef0;
+  --pm-cyan-border: #42808a;
+  --pm-green-tint: #ddefe5;
+  --pm-green-border: var(--pm-held-border);
+  --pm-red-tint: #f9e1e4;
+  --pm-red-border: #ae5962;
+  --pm-rose-tint: #fae3ea;
+  --pm-rose-border: #a75d74;
+  --pm-gray-tint: var(--pm-group);
+  --pm-gray-border: var(--pm-input-border);
+  --pm-summary-gradient-start: #edf4ff;
+  --pm-summary-gradient-end: #f4eeff;
+  --pm-scrim: color-mix(in oklab, #000 45%, transparent);
 }
 
 @theme inline {
@@ -27,6 +305,24 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), var(--font-noto-sans-jp), sans-serif;
   --font-mono: ui-monospace, monospace;
+}
+
+:is([data-pm-theme='paper'], [data-pm-theme='light']) {
+  .text-slate-400 {
+    color: var(--pm-muted);
+  }
+
+  .bg-slate-500\/10 {
+    background-color: var(--pm-group);
+  }
+
+  .pm-sector-badge {
+    color: var(--pm-text);
+  }
+
+  [class~='bg-[var(--pm-selected-row)]']:hover {
+    background-color: var(--pm-selected-row);
+  }
 }
 
 /* Tailwind Preflight supplies the reset in its base layer. An unlayered
@@ -106,7 +402,7 @@ body {
   padding: 0 10px;
   border: 1px solid var(--pm-input-border);
   border-radius: 4px;
-  background: #1d2530;
+  background: var(--pm-button-bg);
   color: var(--pm-text);
   cursor: pointer;
   white-space: nowrap;
@@ -147,7 +443,7 @@ body {
 }
 
 .pm-dot.success {
-  background: #2fc677;
+  background: var(--pm-rise-us);
 }
 
 .pm-dot.failed {
@@ -208,12 +504,12 @@ body {
 .pm-market-state {
   padding: 1px 6px;
   border-radius: 3px;
-  background: var(--pm-border);
+  background: var(--pm-market-state-bg);
   font-size: 11px;
 }
 
 .pm-market-state.open {
-  color: #2fc677;
+  color: var(--pm-rise-us);
 }
 
 .pm-sidenav {
@@ -282,11 +578,63 @@ body {
   display: flex;
   align-items: center;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   background: var(--pm-heading);
   border-block: 1px solid var(--pm-border);
-  scrollbar-width: thin;
+}
+
+/* 同じ内容を2回並べ、トラックを半分だけ左へ動かすと継ぎ目なくループする。 */
+.pm-ticker-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: max-content;
+  animation: pm-ticker-flow var(--pm-ticker-duration, 30s) linear infinite;
+  will-change: transform;
+}
+
+.pm-ticker-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+@keyframes pm-ticker-flow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ホバー中・フォーカス中は止めて読みやすくする。止めている間は横スクロールもできる。 */
+.pm-ticker:hover,
+.pm-ticker:focus-within {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pm-ticker:hover .pm-ticker-track,
+.pm-ticker:focus-within .pm-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-ticker {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .pm-ticker-track {
+    animation: none;
+  }
+
+  /* アニメーションしないときは2つ目のコピーを出さない。 */
+  .pm-ticker-group[aria-hidden='true'] {
+    display: none;
+  }
 }
 
 .pm-tick {
@@ -393,17 +741,17 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #1e293b;
+  background: var(--pm-scroll-track);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: var(--pm-scroll-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: var(--pm-scroll-thumb-hover);
 }
 
 /* テーブルのホバーエフェクト */

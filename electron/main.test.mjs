@@ -21,6 +21,8 @@ vi.mock('../scripts/create-shortcuts.mjs', () => ({
 let originalSend;
 let messageListeners;
 let disconnectListeners;
+const waitForReady = () => vi.waitFor(() =>
+  expect(process.send).toHaveBeenCalledWith({ type: 'desktop-ready' }, expect.any(Function)));
 
 beforeEach(() => {
   vi.resetModules();
@@ -34,7 +36,7 @@ beforeEach(() => {
   });
   mock.window = Object.assign(new EventEmitter(), {
     isDestroyed: () => false, isMinimized: () => mock.minimized, isVisible: () => mock.visible,
-    restore: vi.fn(), show: vi.fn(() => { mock.visible = true; }), focus: vi.fn(),
+    restore: vi.fn(), show: vi.fn(() => { mock.visible = true; mock.window.emit('show'); }), focus: vi.fn(),
     setAppDetails: vi.fn(), loadURL: vi.fn(),
     webContents: Object.assign(new EventEmitter(), { setWindowOpenHandler: vi.fn() }),
   });
@@ -68,7 +70,8 @@ describe('Electronメイン処理（Electronを起動しないモック検証）
 
   it('IPCの準備通知後にURLを待ち、同じAppID・アイコン・VBSでタスクバーを設定する', async () => {
     await import('./main.mjs');
-    await vi.waitFor(() => expect(process.send).toHaveBeenCalledWith({ type: 'desktop-ready' }, expect.any(Function)));
+    await waitForReady();
+    expect(process.send.mock.calls.map(([message]) => message.type)).toEqual(['desktop-instance-owned', 'desktop-ready']);
     expect(mock.BrowserWindow).not.toHaveBeenCalled();
     process.emit('message', { type: 'desktop-start', url: 'http://127.0.0.1:3001' });
     await vi.waitFor(() => expect(mock.window.loadURL).toHaveBeenCalledWith('http://127.0.0.1:3001'));
@@ -90,7 +93,7 @@ describe('Electronメイン処理（Electronを起動しないモック検証）
 
   it('ウィンドウを非表示で作成し、ready-to-showで表示・フォーカスする', async () => {
     await import('./main.mjs');
-    await vi.waitFor(() => expect(process.send).toHaveBeenCalled());
+    await waitForReady();
     process.emit('message', { type: 'desktop-start', url: 'http://127.0.0.1:3003' });
     await vi.waitFor(() => expect(mock.BrowserWindow).toHaveBeenCalledOnce());
     expect(mock.BrowserWindow.mock.calls[0][0].show).toBe(false);
@@ -98,13 +101,16 @@ describe('Electronメイン処理（Electronを起動しないモック検証）
     mock.window.emit('ready-to-show');
     expect(mock.window.show).toHaveBeenCalledOnce();
     expect(mock.window.focus).toHaveBeenCalledOnce();
+    expect(process.send).toHaveBeenCalledWith({ type: 'desktop-window-shown' }, expect.any(Function));
+    process.emit('message', { type: 'desktop-focus' });
+    expect(mock.window.focus).toHaveBeenCalledTimes(2);
   });
 
   it('ready-to-show後も非表示なら300ms後に再表示する', async () => {
     vi.useFakeTimers();
     mock.window.isVisible = vi.fn(() => false);
     await import('./main.mjs');
-    await vi.waitFor(() => expect(process.send).toHaveBeenCalled());
+    await waitForReady();
     process.emit('message', { type: 'desktop-start', url: 'http://127.0.0.1:3004' });
     await vi.waitFor(() => expect(mock.BrowserWindow).toHaveBeenCalledOnce());
     mock.window.emit('ready-to-show');
@@ -116,7 +122,7 @@ describe('Electronメイン処理（Electronを起動しないモック検証）
   it('ready-to-showが来なくても5秒後に表示する', async () => {
     vi.useFakeTimers();
     await import('./main.mjs');
-    await vi.waitFor(() => expect(process.send).toHaveBeenCalled());
+    await waitForReady();
     process.emit('message', { type: 'desktop-start', url: 'http://127.0.0.1:3005' });
     await vi.waitFor(() => expect(mock.BrowserWindow).toHaveBeenCalledOnce());
     expect(mock.window.show).not.toHaveBeenCalled();
@@ -128,7 +134,7 @@ describe('Electronメイン処理（Electronを起動しないモック検証）
   it('読み込み失敗時はready-to-showを待たずに表示する', async () => {
     vi.useFakeTimers();
     await import('./main.mjs');
-    await vi.waitFor(() => expect(process.send).toHaveBeenCalled());
+    await waitForReady();
     process.emit('message', { type: 'desktop-start', url: 'http://127.0.0.1:3006' });
     await vi.waitFor(() => expect(mock.BrowserWindow).toHaveBeenCalledOnce());
     mock.window.webContents.emit('did-fail-load', {}, -105, 'NAME_NOT_RESOLVED', 'http://127.0.0.1:3006', true);
@@ -139,7 +145,7 @@ describe('Electronメイン処理（Electronを起動しないモック検証）
 
   it('起動途中の二重起動要求はウィンドウ作成後に前面へ反映する', async () => {
     await import('./main.mjs');
-    await vi.waitFor(() => expect(process.send).toHaveBeenCalled());
+    await waitForReady();
     mock.app.emit('second-instance');
     process.emit('message', { type: 'desktop-start', url: 'http://127.0.0.1:3002' });
     await vi.waitFor(() => expect(mock.BrowserWindow).toHaveBeenCalledOnce());

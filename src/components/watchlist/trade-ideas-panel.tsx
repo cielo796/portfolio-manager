@@ -71,14 +71,14 @@ export const TradeIdeasPanel = ({
               disabled={symbolOptions.length === 0 || isSubmittingIdea}
             />
             <div className="space-y-1.5">
-              <label htmlFor="new-idea-note" className="block text-sm font-medium text-slate-300">メモ</label>
+              <label htmlFor="new-idea-note" className="block text-sm font-medium text-(color:--pm-text-secondary)">メモ</label>
               <textarea
                 id="new-idea-note"
                 value={ideaNote}
                 onChange={(event) => setIdeaNote(event.target.value)}
                 rows={3}
                 placeholder="例: 決算前は様子見。出来高が増えたらエントリー候補。"
-                className="w-full rounded-lg border border-slate-600/50 bg-slate-800/50 px-4 py-2.5 text-slate-100 placeholder-slate-500 transition-all duration-200 focus:border-blue-500/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg border border-(--pm-field-border-soft) bg-(--pm-card-bg) px-4 py-2.5 text-(color:--pm-text-strong) placeholder-(--pm-text-tertiary) transition-all duration-200 focus:border-(--pm-field-focus) focus:outline-none focus:ring-2 focus:ring-(--pm-field-focus) disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={isSubmittingIdea}
               />
             </div>
@@ -124,13 +124,13 @@ export const TradeIdeasPanel = ({
                         disabled={symbolOptions.length === 0 || isSavingIdeaEdit}
                       />
                       <div className="space-y-1.5">
-                        <label htmlFor="edit-idea-note" className="block text-sm font-medium text-slate-300">メモ</label>
+                        <label htmlFor="edit-idea-note" className="block text-sm font-medium text-(color:--pm-text-secondary)">メモ</label>
                         <textarea
                           id="edit-idea-note"
                           value={editIdeaNote}
                           onChange={(event) => setEditIdeaNote(event.target.value)}
                           rows={5}
-                          className="w-full rounded-lg border border-slate-600/50 bg-slate-900/70 px-4 py-2.5 text-slate-100 placeholder-slate-500 transition-all duration-200 focus:border-blue-500/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="w-full rounded-lg border border-(--pm-field-border-soft) bg-(--pm-edit-bg) px-4 py-2.5 text-(color:--pm-text-strong) placeholder-(--pm-text-tertiary) transition-all duration-200 focus:border-(--pm-field-focus) focus:outline-none focus:ring-2 focus:ring-(--pm-field-focus) disabled:cursor-not-allowed disabled:opacity-50"
                           disabled={isSavingIdeaEdit}
                         />
                       </div>
@@ -148,7 +148,7 @@ export const TradeIdeasPanel = ({
                   ) : (
                     <>
                       <p
-                        className={`mt-2 leading-relaxed text-slate-300 ${
+                        className={`mt-2 leading-relaxed text-(color:--pm-text-secondary) ${
                           isExpanded ? 'whitespace-pre-wrap break-words' : 'line-clamp-2 break-words'
                         }`}
                       >
@@ -159,7 +159,7 @@ export const TradeIdeasPanel = ({
                           type="button"
                           onClick={() => toggleIdeaExpanded(idea.id)}
                           aria-expanded={isExpanded}
-                          className="text-xs font-medium text-blue-400 transition-colors hover:text-blue-300"
+                          className="text-xs font-medium text-(color:--pm-ui-blue) transition-colors hover:text-(color:--pm-ui-blue-hover)"
                         >
                           {isExpanded ? '閉じる' : '全文表示'}
                         </button>

@@ -61,7 +61,7 @@ export function AddPickDialog({ candidates, onClose, onAdded }: { candidates: De
     catch (reason) { setError(reason instanceof Error ? reason.message : '追加できませんでした。'); }
     finally { setBusy(false); }
   };
-  return <dialog ref={dialog} aria-labelledby="add-pick-title" onCancel={(event) => { if (busy) event.preventDefault(); else onClose(); }} className="m-auto max-h-[90vh] w-[min(620px,95vw)] overflow-auto rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] p-4 text-[var(--pm-text)] backdrop:bg-black/60">
+  return <dialog ref={dialog} aria-labelledby="add-pick-title" onCancel={(event) => { if (busy) event.preventDefault(); else onClose(); }} className="m-auto max-h-[90vh] w-[min(620px,95vw)] overflow-auto rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] p-4 text-[var(--pm-text)] backdrop:bg-(--pm-scrim)">
     <form onSubmit={(event) => void submit(event)} className="space-y-3"><h2 id="add-pick-title" className="text-sm font-semibold">ピックを追加</h2>
       <label className="block">銘柄を検索<input autoFocus type="search" placeholder="コード・銘柄名" className={`${inputClass} mt-1 w-full`} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
       {query && <div role="group" aria-label="銘柄候補" className="max-h-32 overflow-auto rounded border border-[var(--pm-border)]">{[...choices, ...(!choices.length && fallback ? [fallback] : [])].map((item) => <button type="button" key={`${item.symbol}|${item.market}`} className="block w-full px-2 py-1 text-left hover:bg-[var(--pm-heading)]" onClick={() => { setDraft({ ...draft, symbol: item.symbol, market: item.market }); setQuery(''); void loadPrice(item.symbol, item.market); }}>{item.symbol} · {item.name ?? item.market}</button>)}{!choices.length && !fallback && <p className="p-2 pm-muted">下の銘柄コードと市場を入力してください。</p>}</div>}
@@ -75,7 +75,7 @@ export function AddPickDialog({ candidates, onClose, onAdded }: { candidates: De
         <label>見直し日<input type="date" className={`${inputClass} mt-1 w-full`} onChange={(event) => setDraft({ ...draft, reviewOn: event.target.value || null })} /></label></div>
       {([['thesis', '選定理由'], ['catalysts', 'カタリスト'], ['risks', 'リスク'], ['exitRule', '外す条件']] as const).map(([key, text]) => <label key={key} className="block">{text}<textarea rows={2} maxLength={20000} className={`${inputClass} mt-1 w-full resize-y`} value={draft[key] ?? ''} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} /></label>)}
       {error && <p role="alert" className="text-[var(--pm-accent)]">{error}</p>}
-      <div className="flex justify-end gap-2"><button type="button" disabled={busy} className="pm-button" onClick={onClose}>キャンセル</button><button type="submit" disabled={busy} className="pm-button !bg-[var(--pm-accent)] !text-[#1a1205]">{busy ? '追加中…' : '追加する'}</button></div>
+      <div className="flex justify-end gap-2"><button type="button" disabled={busy} className="pm-button" onClick={onClose}>キャンセル</button><button type="submit" disabled={busy} className="pm-button !bg-[var(--pm-accent)] !text-[var(--pm-on-accent)]">{busy ? '追加中…' : '追加する'}</button></div>
     </form>
   </dialog>;
 }

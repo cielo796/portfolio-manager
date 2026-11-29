@@ -16,8 +16,8 @@ export default function WatchlistPage() {
     return (
       <div className="flex items-center justify-center min-h-full">
         <div className="flex flex-col items-center gap-4">
-          <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
-          <p className="text-slate-400">読み込み中...</p>
+          <RefreshCw className="w-8 h-8 text-(color:--pm-ui-blue) animate-spin" />
+          <p className="text-(color:--pm-text-subtle)">読み込み中...</p>
         </div>
       </div>
     );

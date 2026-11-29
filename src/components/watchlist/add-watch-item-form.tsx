@@ -15,6 +15,9 @@ type AddWatchItemFormProps = Pick<WatchlistState,
   | 'handleSymbolSelect'
   | 'symbolOptions'
   | 'isSubmittingWatchItem'
+  | 'registerTickerPreset'
+  | 'setRegisterTickerPreset'
+  | 'addItemMessage'
   | 'symbol'
   | 'setSelectedSymbol'
   | 'setSymbol'
@@ -37,6 +40,9 @@ export const AddWatchItemForm = ({
   handleSymbolSelect,
   symbolOptions,
   isSubmittingWatchItem,
+  registerTickerPreset,
+  setRegisterTickerPreset,
+  addItemMessage,
   symbol,
   setSelectedSymbol,
   setSymbol,
@@ -95,18 +101,16 @@ export const AddWatchItemForm = ({
             disabled={isSubmittingWatchItem}
           />
         </div>
-        {market === 'JP' && (
-          <div className="lg:col-span-2">
-            <Input
-              label="会社名"
-              placeholder="トヨタ自動車"
-              value={companyName}
-              onChange={(event) => setCompanyName(event.target.value)}
-              disabled={isSubmittingWatchItem}
-            />
-          </div>
-        )}
         <div className="lg:col-span-3">
+          <Input
+            label={market === 'JP' ? '会社名' : '銘柄名（任意）'}
+            placeholder={market === 'JP' ? 'トヨタ自動車' : market === 'FX' ? '米ドル／円' : 'Apple Inc.'}
+            value={companyName}
+            onChange={(event) => setCompanyName(event.target.value)}
+            disabled={isSubmittingWatchItem}
+          />
+        </div>
+        <div className="lg:col-span-2">
           <Select
             label="セクター"
             value={sector}
@@ -135,6 +139,32 @@ export const AddWatchItemForm = ({
             onChange={(event) => setMemo(event.target.value)}
             disabled={isSubmittingWatchItem}
           />
+        </div>
+        <div className="sm:col-span-2 lg:col-span-10 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <label className="flex items-center gap-2 text-sm text-(color:--pm-text-secondary)">
+            <input
+              type="checkbox"
+              checked={registerTickerPreset}
+              onChange={(event) => setRegisterTickerPreset(event.target.checked)}
+              disabled={isSubmittingWatchItem}
+              className="h-4 w-4 accent-(--pm-control-blue)"
+            />
+            ティッカー候補にも登録する
+          </label>
+          {addItemMessage && (
+            <p
+              role={addItemMessage.tone === 'error' ? 'alert' : 'status'}
+              className={`text-sm ${
+                addItemMessage.tone === 'error'
+                  ? 'text-(color:--pm-status-error)'
+                  : addItemMessage.tone === 'warn'
+                    ? 'text-(color:--pm-status-warning-strong)'
+                    : 'text-(color:--pm-status-success)'
+              }`}
+            >
+              {addItemMessage.text}
+            </p>
+          )}
         </div>
         <div className="sm:col-span-2 lg:col-span-2 flex items-end justify-end">
           <Button type="submit" disabled={isSubmittingWatchItem}>

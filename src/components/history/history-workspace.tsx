@@ -88,7 +88,7 @@ export function HistoryWorkspace() {
     <section className="rounded border border-[var(--pm-border)] bg-[var(--pm-panel)]">
       <header className="flex flex-wrap items-center gap-2 border-b border-[var(--pm-border)] bg-[var(--pm-heading)] px-3 py-2">
         <h1 className="mr-2 font-semibold">資産推移</h1>
-        <div className="flex flex-wrap gap-1" aria-label="表示期間">{HISTORY_RANGES.map((item) => <button type="button" key={item} aria-pressed={range === item} className="pm-button" style={range === item ? { color: 'var(--pm-accent)', background: '#2a2214' } : undefined} onClick={() => setRange(item)}>{item}</button>)}</div>
+        <div className="flex flex-wrap gap-1" aria-label="表示期間">{HISTORY_RANGES.map((item) => <button type="button" key={item} aria-pressed={range === item} className="pm-button" style={range === item ? { color: 'var(--pm-accent)', background: 'var(--pm-active-bg)' } : undefined} onClick={() => setRange(item)}>{item}</button>)}</div>
         <select aria-label="口座" value={portfolioId} className="h-7 rounded border border-[var(--pm-input-border)] bg-[var(--pm-panel)] px-2" onChange={(event) => setPortfolioId(event.target.value)}><option value="">全口座</option>{resource.data?.portfolios.map((portfolio) => <option key={portfolio.id} value={portfolio.id}>{portfolio.name}</option>)}</select>
         <button type="button" className="pm-button ml-auto" disabled={creating || resource.loading} onClick={() => void generate()}>{creating ? '参考推移を作成中…' : '参考推移を作成'}</button>
       </header>
@@ -110,7 +110,7 @@ export function HistoryWorkspace() {
       <div className="flex flex-wrap items-center gap-3 border-b border-[var(--pm-border)] bg-[var(--pm-heading)] px-3 py-2">
         <label className="flex items-center gap-1"><input type="checkbox" checked={comparison} onChange={(event) => setComparison(event.target.checked)} />指数で比較</label>
         {comparison ? <select aria-label="S&P500の通貨" value={yen ? 'JPY' : 'USD'} className="h-7 rounded border border-[var(--pm-input-border)] bg-[var(--pm-panel)] px-2" onChange={(event) => setYen(event.target.value === 'JPY')}><option value="JPY">S&P500 円換算</option><option value="USD">S&P500 現地通貨</option></select>
-          : <span className="pm-muted"><span className="text-[#7fb3ff]">━</span> 評価額　<span className="text-[#f5b955]">┄</span> 取得額　<span className="text-[#2dd4bf]">━</span> 評価損益（下段）</span>}
+          : <span className="pm-muted"><span className="text-[var(--pm-link)]">━</span> 評価額　<span className="text-[var(--pm-active-text)]">┄</span> 取得額　<span className="text-[var(--pm-teal)]">━</span> 評価損益（下段）</span>}
         <span className="pm-muted">淡色・破線 = 参考推移</span>
       </div>
       {resource.loading ? <p role="status" className="p-6 pm-muted">資産記録を読み込み中…</p>

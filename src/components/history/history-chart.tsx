@@ -10,7 +10,7 @@ export function HistoryChart({ rows, comparison, yen = true, benchmarks, compact
   rows: PortfolioSnapshot[]; comparison?: boolean; yen?: boolean; benchmarks?: HistoryBenchmarks; compact?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { settings } = useDisplaySettings();
+  const { settings, appliedTheme } = useDisplaySettings();
   useEffect(() => {
     if (!ref.current || !rows.length) return;
     const tokens = getComputedStyle(ref.current);
@@ -56,7 +56,7 @@ export function HistoryChart({ rows, comparison, yen = true, benchmarks, compact
     }
     chart.timeScale().fitContent();
     return () => chart.remove();
-  }, [rows, comparison, yen, benchmarks, compact, settings.updown]);
+  }, [rows, comparison, yen, benchmarks, compact, settings.updown, appliedTheme]);
   return <div><div ref={ref} role="img" aria-label={comparison ? '開始日を100とした資産・S&P500・日経平均の比較グラフ' : '資産評価額の推移グラフ'} className={compact ? 'h-36 min-w-0' : 'h-[420px] min-w-0'} />
     {!compact && <p className="px-3 py-1 text-right text-[10px] pm-muted"><a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="text-[var(--pm-link)]">TradingView Lightweight Charts™</a></p>}
   </div>;

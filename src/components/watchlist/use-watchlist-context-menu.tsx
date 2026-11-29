@@ -136,7 +136,7 @@ export function useWatchlistContextMenu(watchlist: WatchlistState, onEdit: (row:
     clearFilters,
     activeRowId: item?.id,
     refreshedPrices,
-    errorElement: error ? <p role="alert" className="text-[11px] text-[#ff5c5c]">{error}</p> : null,
+    errorElement: error ? <p role="alert" className="text-[11px] text-[var(--pm-danger)]">{error}</p> : null,
     element: <>
       {menu && <ContextMenu key={menu.key} items={menuItems} x={menu.x} y={menu.y} returnFocus={menu.target} onClose={() => setMenu(undefined)} />}
       {actionModal && <WatchlistActionModal mode={actionModal.mode} item={{ ...actionModal.row.item, name: displayName(actionModal.row) }} onClose={() => setActionModal(undefined)} />}

@@ -20,7 +20,7 @@ import { CandlestickChart } from './candlestick-chart';
 import { MetricsPane, moneyText, numberText, percentText } from './metrics-pane';
 
 const panel = 'min-w-0 rounded border border-[var(--pm-border)] bg-[var(--pm-panel)]';
-const activeButton = '!border-[#6b5226] !bg-[var(--pm-active-bg)] !text-[var(--pm-active-text)]';
+const activeButton = '!border-[var(--pm-active-border)] !bg-[var(--pm-active-bg)] !text-[var(--pm-active-text)]';
 const LIST_WIDTH = { storageKey: 'pm.layout.detail.listWidth', defaultWidth: 240, min: 200, max: 520 } as const;
 
 export function DetailWorkspace() {

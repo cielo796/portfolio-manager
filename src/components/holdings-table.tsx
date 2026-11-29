@@ -30,12 +30,12 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
 
   const getMarketBadge = (market: Market, isCash: boolean) => {
     const styles = isCash
-      ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+      ? 'bg-(--pm-green-tint) text-(color:--pm-status-success) border-(--pm-green-border)'
       : market === 'FX'
-      ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
+      ? 'bg-(--pm-cyan-tint) text-(color:--pm-ui-cyan) border-(--pm-cyan-border)'
       : market === 'US'
-      ? 'bg-blue-500/20 text-blue-400 border-blue-500/30'
-      : 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+      ? 'bg-(--pm-blue-tint) text-(color:--pm-ui-blue) border-(--pm-blue-border)'
+      : 'bg-(--pm-rose-tint) text-(color:--pm-ui-rose) border-(--pm-rose-border)';
     
     return (
       <span className={`px-2 py-0.5 text-xs font-medium rounded border ${styles}`}>
@@ -80,7 +80,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
     <div className="overflow-x-auto" aria-busy={isReordering}>
       <table className="w-full">
         <thead>
-          <tr className="text-left text-sm text-slate-400 border-b border-slate-700/50">
+          <tr className="text-left text-sm text-(color:--pm-text-subtle) border-b border-(--pm-card-border)">
             {canReorder && <th className="w-10 pb-3 pl-2 font-medium" aria-label="Order" />}
             <th className="pb-3 pl-2 font-medium">銘柄</th>
             <th className="pb-3 font-medium text-right">数量</th>
@@ -90,7 +90,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
           </tr>
         </thead>
         <tbody
-          className="divide-y divide-slate-700/30"
+          className="divide-y divide-(--pm-legacy-divider)"
           onDragOver={(event) => {
             if (!canReorder) return;
             event.preventDefault();
@@ -126,8 +126,8 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                   event.stopPropagation();
                   handleDrop(holding.id);
                 }}
-                className={`group hover:bg-slate-700/20 transition-colors cursor-pointer ${
-                  isDragOver ? 'bg-blue-500/10 shadow-[inset_3px_0_0_rgba(96,165,250,0.9)]' : ''
+                className={`group hover:bg-(--pm-legacy-hover-soft) transition-colors cursor-pointer ${
+                  isDragOver ? 'bg-(--pm-drag-bg) shadow-[inset_3px_0_0_var(--pm-drag-indicator)]' : ''
                 } ${isDragging ? 'opacity-50' : ''}`}
                 onClick={() => onHoldingClick?.(holding)}
               >
@@ -146,7 +146,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                         setDraggedId(holding.id);
                       }}
                       onDragEnd={resetDragState}
-                      className="mt-0.5 inline-flex h-8 w-8 cursor-grab items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-700/40 hover:text-slate-200 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+                      className="mt-0.5 inline-flex h-8 w-8 cursor-grab items-center justify-center rounded-md text-(color:--pm-text-tertiary) transition-colors hover:bg-(--pm-legacy-hover-strong) hover:text-(color:--pm-text-emphasis) active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
                       disabled={isReordering}
                     >
                       <GripVertical className="h-4 w-4" />
@@ -157,12 +157,12 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                   <div className="flex items-center gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-slate-100">
+                        <span className="font-semibold text-(color:--pm-text-strong)">
                           {holding.symbol}
                         </span>
                         {getMarketBadge(holding.market, isCash)}
                       </div>
-                      <p className="text-sm text-slate-400 mt-0.5">
+                      <p className="text-sm text-(color:--pm-text-subtle) mt-0.5">
                         {holding.name}
                       </p>
                     </div>
@@ -170,31 +170,31 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                 </td>
                 <td className="py-4 text-right">
                   {isCash ? (
-                    <span className="text-slate-200">
+                    <span className="text-(color:--pm-text-emphasis)">
                       {formatCurrency(holding.shares, currency)}
                     </span>
                   ) : isFx ? (
                     <>
-                      <span className="text-slate-200">
+                      <span className="text-(color:--pm-text-emphasis)">
                         {holding.shares.toLocaleString()}
                       </span>
-                      <span className="text-slate-500 text-sm ml-1">通貨</span>
+                      <span className="text-(color:--pm-text-tertiary) text-sm ml-1">通貨</span>
                     </>
                   ) : (
                     <>
-                      <span className="text-slate-200">
+                      <span className="text-(color:--pm-text-emphasis)">
                         {holding.shares.toLocaleString()}
                       </span>
-                      <span className="text-slate-500 text-sm ml-1">株</span>
+                      <span className="text-(color:--pm-text-tertiary) text-sm ml-1">株</span>
                     </>
                   )}
                 </td>
                 <td className="py-4 text-right">
                   {isMissing ? (
-                    <span className="text-slate-400">価格未取得</span>
+                    <span className="text-(color:--pm-text-subtle)">価格未取得</span>
                   ) : (
                     <div className="flex flex-col items-end">
-                      <span className="text-slate-200">
+                      <span className="text-(color:--pm-text-emphasis)">
                         {isCash ? '-' : formatCurrency(holding.current_price ?? 0, currency)}
                       </span>
                       {!isCash && (
@@ -208,11 +208,11 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                 </td>
                 <td className="py-4 text-right">
                   <div className="flex flex-col items-end">
-                    <span className="text-slate-200">
+                    <span className="text-(color:--pm-text-emphasis)">
                       {formatCurrency(holding.current_value_jpy ?? 0, 'JPY')}
                     </span>
                     {(holding.market === 'US' || currency === 'USD') && (
-                      <span className="text-sm text-slate-500">
+                      <span className="text-sm text-(color:--pm-text-tertiary)">
                         {formatCurrency(holding.current_value ?? 0, 'USD')}
                       </span>
                     )}
@@ -220,7 +220,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                 </td>
                 <td className="py-4 pr-2 text-right">
                   {isMissing ? (
-                    <span className="text-slate-400">価格未取得</span>
+                    <span className="text-(color:--pm-text-subtle)">価格未取得</span>
                   ) : (
                     <div className={`flex flex-col items-end ${getProfitLossColor(profitLoss)}`}>
                       <span className="font-medium">
@@ -239,7 +239,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
       </table>
       
       {holdings.length === 0 && (
-        <div className="py-12 text-center text-slate-500">
+        <div className="py-12 text-center text-(color:--pm-text-tertiary)">
           保有銘柄がありません
         </div>
       )}

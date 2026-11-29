@@ -115,19 +115,19 @@ export const EditHoldingModal: React.FC<EditHoldingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-(--pm-scrim) backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
-          <h2 className="text-lg font-semibold text-slate-100">ポジションを編集</h2>
-          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-200 transition-colors">
+      <div className="relative bg-(--pm-legacy-surface) border border-(--pm-legacy-border) rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-(--pm-legacy-border)">
+          <h2 className="text-lg font-semibold text-(color:--pm-text-strong)">ポジションを編集</h2>
+          <button onClick={onClose} className="p-1 text-(color:--pm-text-subtle) hover:text-(color:--pm-text-emphasis) transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <div className="text-sm text-slate-400">
-            <p className="text-slate-200 font-medium">{holding.symbol}</p>
+          <div className="text-sm text-(color:--pm-text-subtle)">
+            <p className="text-(color:--pm-text-emphasis) font-medium">{holding.symbol}</p>
             <p className="mt-1">
               現在評価額: {formatCurrency(holding.current_value ?? 0, currency)}
               {(holding.market === 'US' || currency === 'USD') ? ` / ${formatCurrency(holding.current_value_jpy ?? 0, 'JPY')}` : ''}
@@ -177,10 +177,10 @@ export const EditHoldingModal: React.FC<EditHoldingModalProps> = ({
           )}
 
           {isCash && (
-            <p className="text-xs text-slate-500">現金ポジションは「金額」を編集してください。</p>
+            <p className="text-xs text-(color:--pm-text-tertiary)">現金ポジションは「金額」を編集してください。</p>
           )}
           {isFx && (
-            <p className="text-xs text-slate-500">FXポジションは「取引数量」と「建値」を編集してください。</p>
+            <p className="text-xs text-(color:--pm-text-tertiary)">FXポジションは「取引数量」と「建値」を編集してください。</p>
           )}
 
           <Input

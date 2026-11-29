@@ -17,7 +17,7 @@ function sliceLabel({ cx, cy, midAngle, innerRadius, outerRadius, payload }: Sli
   if (cx === undefined || cy === undefined || midAngle === undefined || innerRadius === undefined || outerRadius === undefined || !payload || payload.percent < 5) return null;
   const angle = -midAngle * Math.PI / 180;
   const radius = (innerRadius + outerRadius) / 2;
-  return <text x={cx + radius * Math.cos(angle)} y={cy + radius * Math.sin(angle)} textAnchor="middle" dominantBaseline="central" fill="var(--pm-bg)" fontSize={11} fontWeight={600}>
+  return <text x={cx + radius * Math.cos(angle)} y={cy + radius * Math.sin(angle)} textAnchor="middle" dominantBaseline="central" fill="var(--pm-chart-label)" fontSize={11} fontWeight={600}>
     {formatNumber(payload.percent, 0)}%
   </text>;
 }

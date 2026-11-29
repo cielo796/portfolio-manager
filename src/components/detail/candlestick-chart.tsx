@@ -12,7 +12,7 @@ export function CandlestickChart({ candles, settings, cost, targets, transaction
   candles: Candle[]; settings: ChartSettings; cost?: number; targets: number[]; transactions: Transaction[]; symbol: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
-  const { settings: display } = useDisplaySettings();
+  const { settings: display, appliedTheme } = useDisplaySettings();
   useEffect(() => {
     if (!container.current) return;
     const tokens = getComputedStyle(container.current);
@@ -60,6 +60,6 @@ export function CandlestickChart({ candles, settings, cost, targets, transaction
     }
     chart.timeScale().fitContent();
     return () => chart.remove();
-  }, [candles, settings, cost, targets, transactions, display.updown]);
+  }, [candles, settings, cost, targets, transactions, display.updown, appliedTheme]);
   return <div><div ref={container} role="img" aria-label={`${symbol}のローソク足・移動平均・出来高チャート`} className="h-[360px] min-w-0 min-[1500px]:h-[440px]" /><div className="px-3 py-1 text-right text-[10px] pm-muted">出来高（下段） · <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="text-[var(--pm-link)]">TradingView Lightweight Charts™</a></div></div>;
 }

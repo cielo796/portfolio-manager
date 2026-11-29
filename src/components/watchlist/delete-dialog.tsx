@@ -32,6 +32,6 @@ export function DeleteWatchlistDialog({ name, listName, picked, checkingPick, pi
     {picked && <p>この銘柄はトップピックに登録されています。登録を解除してもピックは残ります。</p>}
     {checkingPick && <p role="status" className="pm-muted">トップピックの登録状況を確認中…</p>}
     {pickError && <p role="status" className="pm-muted">トップピックの登録状況を確認できませんでした。</p>}
-    {error && <p role="alert" className="text-[#ff5c5c]">{error}</p>}
+    {error && <p role="alert" className="text-[var(--pm-danger)]">{error}</p>}
   </ConfirmDialog>;
 }

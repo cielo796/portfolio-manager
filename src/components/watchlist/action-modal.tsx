@@ -47,6 +47,6 @@ export function WatchlistActionModal({ mode, item, onClose }: {
           throw cause;
         }
       }} />
-    {error && <p role="alert" className="fixed bottom-4 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] p-3 text-xs text-[#ff5c5c]">{error}</p>}
+    {error && <p role="alert" className="fixed bottom-4 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded border border-[var(--pm-border)] bg-[var(--pm-panel)] p-3 text-xs text-[var(--pm-danger)]">{error}</p>}
   </>;
 }

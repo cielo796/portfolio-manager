@@ -16,19 +16,19 @@ export const NewsList: React.FC<NewsListProps> = ({ news, maxItems }) => {
   const getSentimentIcon = (sentiment?: string) => {
     switch (sentiment) {
       case 'positive':
-        return <TrendingUp className="w-4 h-4 text-emerald-400" />;
+        return <TrendingUp className="w-4 h-4 text-(color:--pm-status-success)" />;
       case 'negative':
-        return <TrendingDown className="w-4 h-4 text-red-400" />;
+        return <TrendingDown className="w-4 h-4 text-(color:--pm-status-error)" />;
       default:
-        return <Minus className="w-4 h-4 text-slate-400" />;
+        return <Minus className="w-4 h-4 text-(color:--pm-text-subtle)" />;
     }
   };
 
   const getSentimentBadge = (sentiment?: string) => {
     const styles = {
-      positive: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-      negative: 'bg-red-500/20 text-red-400 border-red-500/30',
-      neutral: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
+      positive: 'bg-(--pm-green-tint) text-(color:--pm-status-success) border-(--pm-green-border)',
+      negative: 'bg-(--pm-red-tint) text-(color:--pm-status-error) border-(--pm-red-border)',
+      neutral: 'bg-(--pm-gray-tint) text-(color:--pm-text-subtle) border-(--pm-gray-border)',
     };
     
     return styles[sentiment as keyof typeof styles] || styles.neutral;
@@ -42,7 +42,7 @@ export const NewsList: React.FC<NewsListProps> = ({ news, maxItems }) => {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="block p-4 rounded-lg hover:bg-slate-700/30 transition-all duration-200 group"
+          className="block p-4 rounded-lg hover:bg-(--pm-legacy-hover) transition-all duration-200 group"
         >
           <div className="flex items-start gap-3">
             <div className="mt-1">
@@ -53,30 +53,30 @@ export const NewsList: React.FC<NewsListProps> = ({ news, maxItems }) => {
                 <span className={`px-2 py-0.5 text-xs font-medium rounded border ${getSentimentBadge(item.sentiment)}`}>
                   {item.symbol}
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-(color:--pm-text-tertiary)">
                   {item.source}
                 </span>
-                <span className="text-xs text-slate-600">•</span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-(color:--pm-text-quiet)">•</span>
+                <span className="text-xs text-(color:--pm-text-tertiary)">
                   {formatDate(item.published_at, 'relative')}
                 </span>
               </div>
-              <h4 className="text-sm font-medium text-slate-200 group-hover:text-blue-400 transition-colors line-clamp-2">
+              <h4 className="text-sm font-medium text-(color:--pm-text-emphasis) group-hover:text-(color:--pm-ui-blue) transition-colors line-clamp-2">
                 {item.title}
               </h4>
               {item.summary && (
-                <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                <p className="text-xs text-(color:--pm-text-tertiary) mt-1 line-clamp-2">
                   {item.summary}
                 </p>
               )}
             </div>
-            <ExternalLink className="w-4 h-4 text-slate-600 group-hover:text-slate-400 transition-colors flex-shrink-0 mt-1" />
+            <ExternalLink className="w-4 h-4 text-(color:--pm-text-quiet) group-hover:text-(color:--pm-text-subtle) transition-colors flex-shrink-0 mt-1" />
           </div>
         </a>
       ))}
       
       {displayNews.length === 0 && (
-        <div className="py-8 text-center text-slate-500">
+        <div className="py-8 text-center text-(color:--pm-text-tertiary)">
           ニュースがありません
         </div>
       )}

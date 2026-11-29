@@ -34,7 +34,7 @@ export function NewsPreviewPane({ item }: { item: NewsItem | null }) {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-auto inline-flex h-7 shrink-0 items-center self-start rounded bg-[var(--pm-accent)] px-3 font-semibold text-[#1a1205]"
+            className="mt-auto inline-flex h-7 shrink-0 items-center self-start rounded bg-[var(--pm-accent)] px-3 font-semibold text-[var(--pm-on-accent)]"
           >
             元記事を開く ↗
           </a>

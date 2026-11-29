@@ -56,13 +56,13 @@ export function RecordForm({ portfolios, holdings = [], candidates = [], current
   }}>
     <fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
       <div className="flex" role="group" aria-label="記録する種別">{(Object.keys(transactionLabels) as TransactionType[]).map((type) =>
-        <button key={type} type="button" aria-pressed={form.type === type} className={`pm-button flex-1 ${form.type === type ? '!border-[#6b5226] !bg-[#2a2214] !text-[#f5b955]' : ''}`} onClick={() => patch({ type })}>{transactionLabels[type]}</button>)}</div>
+        <button key={type} type="button" aria-pressed={form.type === type} className={`pm-button flex-1 ${form.type === type ? '!border-[var(--pm-active-border)] !bg-[var(--pm-active-bg)] !text-[var(--pm-active-text)]' : ''}`} onClick={() => patch({ type })}>{transactionLabels[type]}</button>)}</div>
       <label className="flex flex-col gap-1 pm-muted">日付<input required type="date" className={inputClass} value={form.transaction_date} onChange={(event) => patch({ transaction_date: event.target.value })} /></label>
       <label className="flex flex-col gap-1 pm-muted">銘柄（コード・銘柄名で検索）<input required disabled={editing} className={inputClass} placeholder="コードまたは銘柄名" value={query} onChange={(event) => {
         setQuery(event.target.value); setSuggestionsOpen(true); patch({ symbol: event.target.value.toUpperCase(), name: undefined });
       }} /></label>
       {!editing && suggestionsOpen && query && matches.length > 0 && <div aria-label="銘柄候補" className="max-h-32 overflow-auto rounded border border-[var(--pm-border)]">{matches.map((item) =>
-        <button key={`${item.symbol}|${item.market}`} type="button" className="block w-full truncate px-2 py-1 text-left hover:bg-[#1a2638]" onClick={() => selectSymbol(item)}>{item.symbol} · {item.name ?? item.market}（{item.market}）</button>)}</div>}
+        <button key={`${item.symbol}|${item.market}`} type="button" className="block w-full truncate px-2 py-1 text-left hover:bg-[var(--pm-selected-row)]" onClick={() => selectSymbol(item)}>{item.symbol} · {item.name ?? item.market}（{item.market}）</button>)}</div>}
       <label className="flex flex-col gap-1 pm-muted">市場<select disabled={editing} className={inputClass} value={form.market} onChange={(event) => patch({ market: event.target.value as Market })}>
         <option value="US">米国株（USD）</option><option value="JP">日本株（JPY）</option><option value="FX">FX（JPY / USDクォート）</option>
       </select></label>
@@ -74,7 +74,7 @@ export function RecordForm({ portfolios, holdings = [], candidates = [], current
       <label className="flex flex-col gap-1 pm-muted">メモ<textarea rows={2} className={`${inputClass} !h-auto py-1`} value={form.memo ?? ''} onChange={(event) => patch({ memo: event.target.value })} /></label>
       <p className="rounded border border-[var(--pm-input-border)] p-2 leading-relaxed pm-muted">購入・売却を記録すると、保有数量と平均取得単価が自動で更新されます。発注機能ではありません。</p>
       {error && <p role="alert" className="text-[var(--pm-accent)]">{error}</p>}
-      <button type="submit" disabled={!portfolios.length} className="pm-button !h-[30px] !border-[#f0a33a] !bg-[#f0a33a] font-semibold !text-[#1a1205]">{busy ? '保存中…' : editing ? '変更を保存' : '記録する'}</button>
+      <button type="submit" disabled={!portfolios.length} className="pm-button !h-[30px] !border-[var(--pm-accent)] !bg-[var(--pm-accent)] font-semibold !text-[var(--pm-on-accent)]">{busy ? '保存中…' : editing ? '変更を保存' : '記録する'}</button>
       {onCancel && <button type="button" className="pm-button" onClick={onCancel}>キャンセル</button>}
     </fieldset>
   </form>;
