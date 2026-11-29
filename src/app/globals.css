@@ -578,11 +578,63 @@ body {
   display: flex;
   align-items: center;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   background: var(--pm-heading);
   border-block: 1px solid var(--pm-border);
-  scrollbar-width: thin;
+}
+
+/* 同じ内容を2回並べ、トラックを半分だけ左へ動かすと継ぎ目なくループする。 */
+.pm-ticker-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: max-content;
+  animation: pm-ticker-flow var(--pm-ticker-duration, 30s) linear infinite;
+  will-change: transform;
+}
+
+.pm-ticker-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+@keyframes pm-ticker-flow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ホバー中・フォーカス中は止めて読みやすくする。止めている間は横スクロールもできる。 */
+.pm-ticker:hover,
+.pm-ticker:focus-within {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pm-ticker:hover .pm-ticker-track,
+.pm-ticker:focus-within .pm-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-ticker {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .pm-ticker-track {
+    animation: none;
+  }
+
+  /* アニメーションしないときは2つ目のコピーを出さない。 */
+  .pm-ticker-group[aria-hidden='true'] {
+    display: none;
+  }
 }
 
 .pm-tick {
